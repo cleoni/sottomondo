@@ -82,6 +82,14 @@ PANEL pcraftsman
 	LABEL ""
 	TEXTBOX
 
+PANEL pronald
+	BUTTON dothis, "Fai questo: ", "Comando", doCommand
+	DROPDOWN ronaldops, "getChoices(ronald)", 0
+
+PANEL prookie
+	BUTTON dothis, "Fai questo: ", "Comando", doCommand
+	DROPDOWN rookieops, "getChoices(rookie)", 0
+
 END_GUI
 
 
@@ -425,6 +433,111 @@ ROOM catecomb7
 	IMAGE	S	uw3/catecomb7.jpg
 	ATTRLIST	mapx=130,mapy=16
 
+ROOM uw2start
+	NAME	la sponda rocciosa
+	DESCRIPTION	Sono su una antica mulattiera che probabilmente era stata costruita come via di fuga dal castello.
+	IMAGE	S	SHOWAREA	90,-1,-1	uw2/mroad.png
+	IMAGE	N	SHOWAREA	70,300,-1	uw2/canyon1.png
+	ATTRLIST map=map_uw2.gif,mapx=82,mapy=188
+
+ROOM rockpath
+	NAME	il sentiero
+	DESCRIPTION	Il castello si erge a sud-ovest, un sentiero porta verso sud. Un altro più sottile, scavato tra le rocce, scende fino al castello.
+	IMAGE	S	uw2/rockpath.png
+	IMAGE	E	uw2/castleside.png
+	ATTRLIST map=map_uw2.gif,mapx=82,mapy=140
+
+ROOM castlebridge
+	NAME	il ponte levatoio
+	DESCRIPTION	Sono sul ponte levatoio che porta al castello. Laggiù in fondo intravedo il cancello, chiuso.
+	IMAGE	N	SHOWAREA 80,255,-1	uw2/castlebridge.png
+	IMAGE	E	uw2/bridge.png
+	ATTRLIST map=map_uw2.gif,mapx=33,mapy=122
+        PANEL	pgather
+
+ROOM path2
+	NAME	un prato
+	IMAGE	W	uw2/grassfield.png
+	ATTRLIST map=map_uw2.gif,mapx=100,mapy=95
+
+ROOM grassf
+	NAME	un prato 2
+	IMAGE	W	uw2/mplaints.png
+	ATTRLIST map=map_uw2.gif,mapx=135,mapy=95
+
+ROOM grassfm
+	NAME	un prato 3
+	IMAGE	N	uw2/grass2.png
+	ATTRLIST map=map_uw2.gif,mapx=139,mapy=127
+
+ROOM bof3	
+	NAME alberi vicino al fiume
+	IMAGE	N	uw2/bof3.jpg
+	ATTRLIST map=map_uw2.gif,mapx=140,mapy=147
+
+ROOM bof2
+	NAME	inizio della foresta
+	IMAGE	S	uw2/bof2.jpg
+	ATTRLIST map=map_uw2.gif,mapx=102,mapy=75
+
+ROOM forest1
+	NAME	la foresta maledetta
+	IMAGE	S	uw2/ghostforest.jpg
+	ATTRLIST map=map_uw2.gif,mapx=102,mapy=60
+
+ROOM lunarc
+	NAME	la foresta maledetta 2
+	IMAGE	S	uw2/lunarc.jpg
+	ATTRLIST map=map_uw2.gif,mapx=118,mapy=59
+
+ROOM lunarb
+	NAME	la foresta maledetta 3
+	IMAGE	S	uw2/lunarb.jpg
+	ATTRLIST map=map_uw2.gif,mapx=135,mapy=55
+
+ROOM foggyp
+	NAME	le pianure della nebbia
+	DESCRIPTION	Nella distanza scorgo il fiume che scorre lento in direzione del Castello.
+	IMAGE	W	uw2/foggyplains.png
+	ATTRLIST map=map_uw2.gif,mapx=162,mapy=95
+	
+ROOM canyonplains
+	NAME	pressi delle rocce
+	IMAGE	S	uw2/canyon_plains.png
+	ATTRLIST map=map_uw2.gif,mapx=157,mapy=50
+
+ROOM lunar4
+	NAME	alberi vicino alle rocce
+	IMAGE	E	uw2/lunar4.jpg
+	ATTRLIST map=map_uw2.gif,mapx=139,mapy=40
+
+ROOM riverplains
+	NAME	la pianura vicino al fiume
+	IMAGE	N	uw2/plains.png
+	ATTRLIST map=map_uw2.gif,mapx=161,mapy=127
+
+ROOM rockborder
+	NAME	il bordo delle rocce
+	IMAGE	S	uw2/rockborder.jpg
+	ATTRLIST map=map_uw2.gif,mapx=149,mapy=18
+
+ROOM lunarg
+	NAME	la gola del diavolo
+	DESCRIPTION @panelhtml("pbuyshop")+"<br />Da Kovalsky si può comprare con fiducia."
+	IMAGE	S	uw2/lunarg.png
+	ATTRLIST map=map_uw2.gif,mapx=135,mapy=13,shop=1,shopkeeper=kovalsky
+	PANEL	pshop
+
+ROOM forestborder
+	NAME	il bordo della foresta
+	IMAGE	S	uw2/forestborder.jpg
+	ATTRLIST map=map_uw2.gif,mapx=132,mapy=73
+
+ROOM bof4
+	NAME	la zona arida
+	IMAGE	S	SHOWAREA 60,-1,-1	uw2/bof4.jpg
+	ATTRLIST map=map_uw2.gif,mapx=115,mapy=7
+
 END_ROOMS
 
 
@@ -559,6 +672,29 @@ LINK c4 catecomb3-catecomb4	W
 LINK c5 catecomb1-catecomb5	E
 LINK c6 catecomb1-catecomb6	S
 LINK c7 catecomb6-catecomb7	S
+LINK w1_uw2	uw2start-rockpath	S
+LINK w2_uw2	rockpath-path2		S
+LINK w2a_uw2	rockpath-castlebridge	D
+LINK w3_uw2	path2-grassf		W
+LINK w4_uw2	path2-bof2		S
+LINK w5_uw2	bof2-forest1		S
+LINK w6_uw2	grassf-foggyp		W
+LINK w6a_uw2	grassf-grassfm		N
+LINK w7_uw2	foggyp-canyonplains	S
+LINK w8_uw2	foggyp-riverplains	N
+LINK w9_uw2	grassfm-bof3	N
+LINK w10_uw2	canyonplains-lunar4	E
+LINK w11_uw2	grassfm-riverplains	W
+LINK w12_uw2	canyonplains-rockborder	S
+LINK w13_uw2	bof2-forestborder	W
+MLINK w14_uw2	forestborder-canyonplains	W
+LINK w16_uw2	grassf-forestborder	S
+LINK w17_uw2	rockborder-lunarg	E
+LINK w18_uw2	lunarg-bof4	E
+LINK w19_uw2	forest1-lunarc	W
+LINK w20_uw2	lunarc-lunarb	W
+LINK w21_uw2	lunarb-forestborder	N
+LINK w22_uw2	lunarb-lunar4	S
 
 END_LINKS
 
@@ -656,9 +792,32 @@ CHARACTER template
 	SHOW 		ONSCREEN	170,-1
 	ATTRLIST	Classe=indefinita
 
+CHARACTER rookie
+	NAME		Rookie
+	DESCRIPTION	Rookie è un tuttofare
+	POSITION	grassf
+	IMAGE 		37x95	uw2/rookie.gif
+	ATTRLIST	type=0
+	'ACCEPTS		money
+	SHOW 		ONSCREEN
 
+CHARACTER ronald
+	NAME		Ronald il druido
+	DESCRIPTION	E' un vecchio saggio
+	POSITION	bof2
+	IMAGE 		62x95	uw2/anziano.gif
+	ATTRLIST	type=0
+	ACCEPTS		money
+	SHOW 		ONSCREEN
 
-
+CHARACTER kovalsky
+	NAME		Kovalsky
+	DESCRIPTION	E' un mercante nomade
+	POSITION	lunarg
+	IMAGE 		37x97	uw2/kovalsky.gif
+	ATTRLIST	type=0
+	ACCEPTS		money
+	SHOW 		ONSCREEN
 
 END_CHARACTERS
 
@@ -1097,6 +1256,43 @@ ITEM	jukebox
 	ATTRLIST	capacity=1,open,openable=0
 	SHOW ONSCREEN	12,38
 
+ITEM	lionsword
+	NAME 		spada dei leoni
+	POSITION	uw2start
+	DESCRIPTION	Una antica spada circondata da un aura magica
+	ATTRLIST	type=weapon.swordlion,pickable,Potenza=4,Valore=40,sound=swordlong.wav,Livello=4
+	ICON		uw2/lionswordico.gif
+	IMAGE		32x54 uw2/lionswordsmall.gif
+ 	SHOW		ONSCREEN
+
+'ITEM	bluepill
+'	NAME 		pillola blu
+'	POSITION	lunarg
+'	DESCRIPTION	La pillola blu ti fornisce 5 minuti di invulnerabilità
+'	ATTRLIST	type=pill.blue,pickable,Valore=20,seller=kovalsky
+'	ICON		magicpill.gif
+'	IMAGE		50x52 magicpill.gif
+' 	SHOW		ICON
+ 	
+ITEM	garlic2
+	NAME 		aglio
+	TYPE		garlic
+	POSITION	lunarg
+	DESCRIPTION	uno spicchio d'aglio. Puzza un pò.
+	ATTRLIST	type=garlic,pickable,Valore=20,seller=kovalsky
+	ICON		garlic.gif
+	IMAGE		70x70 garlic.gif
+	SHOW ICON
+	
+ITEM	eyespell
+	NAME 		Incantesimo dell'Occhio
+	POSITION	lunarg
+	DESCRIPTION	Genera un'attacco psichico che può causare al nemico una distorsione visiva
+	ATTRLIST	type=spell.eye,pickable,Valore=30,seller=kovalsky
+	ICON		spelleye.gif
+	IMAGE		48x48 spelleye.gif
+ 	SHOW		ICON
+
 END_ITEMS
 
 
@@ -1106,6 +1302,9 @@ SET setCastle	R4,J,N,P,biblio,hall,salotto,bar,gateroom,upstairs
 SET setAll	J,N,P,biblio,salotto,armory,chapel,bar,R2,B,C,D,E,F,G,gateroom,dhall,upstairs,cell,bscell,cave1,cave2,cave3,cave4,cave5,cave6,cave7,salon1,salon2,salon2a,castletop,upstcorr,seat,warroom
 SET setCovered	Start,guildroom,bank,cell,bscell,R4,J,N,P,armory,hall,biblio,salotto,chapel,bar,gateroom,upstairs,dhall,cave1,cave2,cave3,cave4,cave5,cave6,cave7,salon1,salon2,salon2a,upstcorr,seat,bedroom,warroom
 SET setUw3	catecomb1,catecomb2,catecomb3,catecomb4,catecomb5,catecomb6,catecomb7
+SET setUw2	uw2start,rockpath,path2,grassf,bof2,bof3,forest1,foggyp,canyonplains,riverplains,lunar4,rockborder,forestborder,lunarg,bof4,lunarb,lunarc
+'covered places - needed for stepAway procedure (vampires movement)
+SET setCovered2	forest1,lunarc,lunarb
 END_SETS
 
 
@@ -1682,34 +1881,13 @@ EVENT armory.onLooseItem
             Return false
         End_If
 
-' Transfer function to move people to Area 2
-Function transfer2
-	$AGENT.fromarea = $WORLD.name
-	MoveOutside $AGENT,"Sottomondo2"
-	Return False
-End_Function
-
 'Local explosives management
 'input: cont=bomb container
 Sub bombExplode_local(cont)
 	If cont=cave7 And Not(containsType(cont,"passg",false))
-		Dim passg = NewItem(cave7,"un passaggio","Una uscita all'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
-		AttachEvent passg,"onLook","transfer2"
+		Dim passg = NewLink(cave7,uw2start,"W",true,"un passaggio","Una uscita all'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
 	End_If
 End_Sub
-
-EVENT pre1.onReceive
-	' Teleport comers from other areas to correct places
-	If $TARGET.fromarea = "Sottomondo2"
-		Move $TARGET,cave7
-	End_If
-	If $TARGET.fromarea = "Sottomondo3"
-		Move $TARGET,gateroom
-	End_If
-	If $TARGET.fromarea = "Underworld4"
-		Move $TARGET,lake
-	End_If
-End_EVENT
 
 EVENT pre1.onReceiveItem
 	If $TARGET.type <> "msg"
@@ -2771,23 +2949,6 @@ Function doGuildOperation(input)
 	new.guildsubscribers = guildsubscribers
 	new.guildmoney = guildmoney
 	new.guildtypes = guildtypes
-	MoveOutside new,"Sottomondo2"
-	Dim new = NewItem(null,"msg",null,null,"type=msg,cmd=guilds_update")
-	new.guildnames = guildnames
-	new.guildlogos = guildlogos
-	new.guildsubscribers = guildsubscribers
-	new.guildmoney = guildmoney
-	new.guildtypes = guildtypes
-	MoveOutside new,"Sottomondo3"
-	If uw4up
-		Dim new = NewItem(null,"msg",null,null,"type=msg,cmd=guilds_update")
-		new.guildnames = guildnames
-		new.guildlogos = guildlogos
-		new.guildsubscribers = guildsubscribers
-		new.guildmoney = guildmoney
-		new.guildtypes = guildtypes
-		MoveOutside new,"Underworld4"
-	End_If
 END_Function
 
 Function doWarOperation(input)
@@ -3086,23 +3247,6 @@ EVENT gateroom.onLoose
 		Print $AGENT,"Io non posso oltrepassare quel cancello. E' un'area riservata a chi ha Livello=1."
 			Return False
 		End_If
-	End_If
-End_EVENT
-
-EVENT lake.onLoose
-	If uw4up And $TARGET = wboat
-		Dim item = getContainedType($AGENT,"bottle.antidote")
-		' Teleport comers from other areas to correct places
-		If IsPlayer($AGENT) And Not($AGENT.master) And item = null
-			Print $AGENT,"Non posso attraversare il lago. Ho bisogno di un antidoto, questi luoghi sono infestate dai seprenti."
-			Return False
-		End_If
-		If item <> null
-			Call drinkPotion($AGENT,item)
-		End_If
-		' User is exiting to Area 4
-		MoveOutside $AGENT,"Underworld4"
-		Return False
 	End_If
 End_EVENT
 
@@ -4465,6 +4609,512 @@ SUB LoadJukebox()
 	Next
 	'Print "tracks" & jukebox.tracklist
 End_SUB
+
+' =============================================================================
+' MERGED FROM it_underworld2.dxw
+' =============================================================================
+
+EVENT onStart_uw2
+	Call common_onStart()
+	Call config_uw2()
+	rookie.todo = NewSet()
+	rookie.requests = NewSet()
+	rookie.choices = NewSet("s1=Costruire una CAPANNA,s2=Costruire una CASA,s3=Costruire un FORTINO,x_1rep=Riparare QG della tua gilda")
+	rookie.costs = NewSet("s1=500,s2=1000,s3=2000,x_1rep=100")
+	rookie.houseimages = NewSet("s1=uw2/hut.gif|246|160,s2=uw2/house.gif|189|170,s3=uw2/fort.gif|237|170")
+	rookie.house_places = NewSet("path2,grassf,grassfm,bof3,bof2,forest1,foggyp,canyonplains,lunar4,riverplains,rockborder,forestborder,bof4,lunarb")
+	ronald.todo = NewSet()
+	ronald.choices = NewSet("s1=curare una infezione,s2=cambiare il vostro aspetto,s3=ripristinare la vostra arma personale,s4=scrivere un messaggio")
+	ronald.costs = NewSet("s1=200,s2=500,s3=10,s4=10")
+	arrShopkeepers = NewArray("kovalsky")
+	Call LoadContext() ' Reads game saved status from disk
+	If debugtype Or mode=2
+		passg = NewItem(uw2start,"un passaggio","Una uscita all'esterno",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
+		AttachEvent passg,"onLook","transfer1"
+	End_If
+	If tournament=2
+		Dim month = Int(getTime("MM"))
+		Dim knife = NewItem(hellfire,"pugnale insaguinato","E' un pugnale insaguinato, quello con cui è stata uccisa la principessa!!",NewImage("uw2/knife2.gif",64,64),"type=weapon.knife,pickable,Potenza=1,Valore=0,sound=sword1.wav,icon=uw2/knife.gif,showmode=2")
+		If month >= 5 ' Game phase
+			Move knife,RndSet(setUw2)
+		End_If
+	End_If
+END_EVENT
+
+'
+' Game configuration parameters (uw2)
+'
+Sub config_uw2()
+	debugtype=0 		'1=debug mode ON
+	monstersPopupSet=setUw2	'Set of rooms where monsters will pop up
+	escapeSet=setUw2	'Set of rooms where monsters can escape
+End_Sub
+
+Sub onNew_local_uw2()
+	If debugtype
+		Call giveMoney($AGENT,2000)
+	End_If
+	$AGENT.lastreporter = ""
+End_Sub
+
+Sub onNewDay_local_uw2()
+	Dim people = getPlayersIn(foggyp)
+	Dim w
+	If SetLen(people) > 0
+		w = MakeWeapon("xe",RndSet(people))
+		Speak SYS,w.container.container,"Un incantesimo dell'Occhio è stato donato a: " + w.container.name + "!"
+	End_If	
+	' Auto-restore headquarters...
+	' Update headquarters' capacity...
+End_Sub
+
+Sub LoadContext_Local_uw2()
+	buildingtypes = getSetting("ctx_buildingtypes","!set!")
+	buildingplaces = getSetting("ctx_buildingplaces","!set!")
+	buildingguilds = getSetting("ctx_buildingguilds","!set!")
+	Dim buildingname
+	For Each buildingname In SetKeys(buildingtypes)
+		'Debug "Rebuilding " + buildingname
+		Call buildBuilding(buildingtypes(buildingname),buildingplaces(buildingname),buildingname,buildingguilds(buildingname))
+	Next
+	mode = getSetting("ctx_mode",mode)
+End_Sub
+
+EVENT onExit_uw2
+	If $TARGET=toA1
+		' User is exiting to Main Area
+		MoveOutside $AGENT,"Sottomondo"
+		Return False
+	End_If
+END_EVENT
+
+EVENT entrance_onReceive_uw2
+	If $TARGET.type <> 0
+		'Player has restored from saved game, he saved inside a building
+		Move $TARGET,uw2start
+	End_If
+	If $TARGET.fromarea <> ""
+	' Teleport comers from other areas to correct places
+		If Not(Exists(passg))
+			passg = NewItem(uw2start,"un passaggio","Una uscita all'esterno",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
+			AttachEvent passg,"onLook","transfer1"
+		End_If
+		$TARGET.fromarea = ""
+		Move $TARGET,uw2start
+		$TARGET.facing = "S"
+	End_If
+	If debugtype=1
+		' Debug mode - accept direct access
+		Move $TARGET,uw2start
+	End_If
+End_EVENT
+
+EVENT entrance_onReceiveItem_uw2
+	If $TARGET.type <> "msg"
+		'Unknown object, make it visible
+		Move $TARGET,uw2start
+		Return
+	End_If
+	Call HandleCommandMessage_Common($TARGET)
+	Kill $TARGET
+End_EVENT
+
+' Transfer function to move people to Area 1
+Function transfer1
+	$AGENT.fromarea = $WORLD.name
+	MoveOutside $AGENT,"Sottomondo"
+	Return False
+End_Function
+
+'Local explosives management
+'input: cont=bomb container
+Sub bombExplode_local_uw2(cont)
+	Dim houses = getObjectsType(cont,"house")
+	If SetLen(houses) > 0 And tournament <> 2
+		Dim h = houses(1)
+		Dim buildingname = h.name
+		Dim txt = buildingname + " è stato attaccato!"
+		Journal "Il "&txt,gameInfo("site"),txt&"\nSi trova nella zona chiamata: <strong>"&cont.name&"\n"&"</strong> ed è "&Replace(rookie.choices(buildingtypes(buildingname)),"Costruire ",""),"news*disastri*gilda:"&guildnames(buildingguilds(buildingname))
+		Call BroadcastOtherWorlds("shout","txt="+txt)
+		h.Resist = h.Resist-1
+		If h.Resist < 1
+			DropItems h
+			Kill h
+			Dim logos = getObjectsType(cont,"logo")
+			If SetLen(logos) > 0
+				Kill logos(1)
+			End_If
+			SetRemove buildingtypes, buildingname
+			SetRemove buildingplaces, buildingname
+			SetRemove buildingguilds, buildingname
+			saveSetting "ctx_buildingtypes",buildingtypes
+			saveSetting "ctx_buildingplaces",buildingplaces
+			saveSetting "ctx_buildingguilds",buildingguilds
+		End_If
+	End_If
+End_Sub
+
+Sub popMonster_Local_uw2(new)
+	Dim dummy
+End_Sub
+
+EVENT rookie.onLook
+	Print PanelHtml("prookie")
+	Speak "Io posso costruire un edificio!","Basta chiedere, e faccio tutto io!"
+	$AGENT.__clearFocus=true
+	$OWNER.__clearInfo=true
+End_EVENT
+
+EVENT ronald.onLook
+	Print PanelHtml("pronald")
+	Speak "Ho imparato ad ascoltare le parole degli alberi... Mi hanno insegnato i loro segreti.","Ditemi cosa volete che io faccia per voi."
+	$AGENT.__clearFocus=true
+	$OWNER.__clearInfo=true
+End_EVENT
+
+Function getChoices(person)
+	Dim i
+	Dim choices = NewSet()
+	For Each k In SetKeys(person.choices)
+		choices(k) = person.choices(k) + " (" + person.costs(k) + " monete)"
+	Next
+	Return choices
+End_Function
+
+Sub rookie_doCommand(cmd)
+	Dim what = rookie.choices(cmd)
+	Dim cost = Int(rookie.costs(cmd))
+
+	If getMoneyFrom($AGENT,cost)
+		Speak rookie,$AGENT,"Quindi vorreste: " + what + ". Costa " + cost + " monete."
+
+		If Left(cmd,2) = "x_"
+			Dim guild = guildSubscribed($AGENT)
+			If guild = null
+				Speak rookie,$AGENT,"Ma voi non appartenete ad alcuna gilda! Non capisco quale QG dovrei riparare..."
+				Call giveMoney($AGENT,cost)
+				Return false
+			End_If
+			Dim buildingname = "Quartier generale della " + guildnames(guild)
+			Dim c
+			Dim found=null
+			For Each c In getObjectsType($WORLD,"house")
+				If c.name=buildingname
+					found=c
+				End_If
+			Next
+			If found <> null
+				Move rookie,found.container
+				found.Resist = getGuildCount(guild)*10
+				Speak rookie,$AGENT,"Riparato!"
+			Else
+				Speak rookie,$AGENT,"Non l'ho trovato. Forse è stato distrutto..."
+				Call giveMoney($AGENT,cost)
+				Return false
+			End_If
+		Else
+			Dim guild = guildSubscribed($AGENT)
+			If guild = null
+				Speak rookie,$AGENT,"Ho avuto il permesso di costruire, ma solo per chi è iscritto a una gilda!"
+				Call giveMoney($AGENT,cost)
+				Return false
+			End_If
+
+			Dim builder = $AGENT
+			Dim buildingname = "Casa di " + builder.name
+			'If tournament 
+				guild = guildSubscribed($AGENT)
+				buildingname = "Quartier generale della " + guildnames(guild)
+			'End_If
+			If buildingtypes(buildingname) <> null
+				Speak rookie,$AGENT,"C'è già " + buildingname + " in " + buildingplaces(buildingname).name + " e non posso costruirne un altro."
+				Call giveMoney($AGENT,cost)
+				Return false
+			End_If
+
+			rookie.requests($AGENT.name) = cmd
+			'Print $AGENT,"Richieste: " + rookie.requests + " Da fare: " + rookie.todo
+
+			Dim new = NewItem($AGENT,"bandierina","Una bandierina",null,"volume=0,pickable,vanishing,icon=uw2/flag.gif,housetype=" + cmd)
+			AttachEvent new,"whenDropped","flag_whenDropped"
+			Speak rookie,$AGENT,"Bene, ora andate e posate la bandierina che vi ho dato nel luogo che preferite."
+		End_If
+	Else
+		Print "Non ho abbastanza soldi. Costa " + cost + " monete d'oro."
+	End_If		
+	Return true
+End_Sub
+
+EVENT doCommand_Local_uw2(input)
+	Dim cmd = input("ronaldops")
+	If (cmd <> null)
+		Call ronald_doCommand(cmd)
+	Else
+		cmd = input("rookieops")
+		Call rookie_doCommand(cmd)
+	End_If
+END_EVENT
+
+EVENT ronald.onHear()
+	If ronald.todo($AGENT.name) = "avatar"
+		If Left($TARGET,26) = "https://www.sottomondo.org"
+			ronald.todo($AGENT.name) = "set"
+			If $AGENT.type = 12
+				$AGENT.oldimage = NewImage($TARGET,64,100)
+			Else
+				$AGENT.image = NewImage($TARGET,64,100)
+			End_If
+			Speak ronald, $AGENT, "Fatto!"
+		Else
+			Speak ronald, $AGENT, "L'URL deve iniziare con https://www.sottomondo.org)"
+		End_If
+		Return true
+	End_If
+	If ronald.todo($AGENT.name) = "msg"
+		If $TARGET <> ""
+			ronald.todo($AGENT.name) = ""
+			Dim new = NewItem($AGENT.container,"un messaggio","...",NewImage("pergamena.gif",100,100),"icon=scrollspecial.gif,showmode=2,pickable,volume=0")
+			new.description = $TARGET
+			Move new,$AGENT
+			Speak ronald, $AGENT, "Fatto!"
+		End_If
+		Return true
+	End_If
+End_EVENT
+
+Sub ronald_doCommand(cmd)
+	Dim what = ronald.choices(cmd)
+	Dim cost = ronald.costs(cmd)
+	If cmd="s1" And $AGENT.type = 16
+		Speak ronald,$AGENT,"Vi dispiacerebbe tornare in forma umana, prima?"
+		Return false
+	End_If
+	If cmd = "s3"
+		If $AGENT.pw = null
+			Speak "Voi non avete alcuna arma personale, per ora."
+			Return false
+		End_If
+		If weaponsfactory($AGENT.pw) = null
+			Speak "Non è più possibile ripristinare armi personali di tipo: " + $AGENT.pw
+			Return false
+		End_If
+	End_If
+
+	If getMoneyFrom($AGENT,cost)
+		Speak ronald,$AGENT,"Quindi vorreste " + what + ". Costa " + cost + " monete."
+	Else
+		Speak ronald,$AGENT,"Questo servizio costa "+cost+" monete!","Dì un pò, ma ce li hai i soldi?"
+		Return false
+	End_If	
+	Dim req=cmd
+	If req = "s1"
+		If $AGENT.type = 10 Or $AGENT.type = 12 Or $AGENT.type = 14
+			If $AGENT.prevtype > 0
+				$AGENT.type = $AGENT.prevtype
+				$AGENT.prevtype = ""
+				If Not($AGENT.type = 10)
+					Call restoreAvatar($AGENT)
+				End_If
+				Call restoreClass($AGENT)
+				Speak ronald,$AGENT,"Fatto!"
+				Return true
+			Else
+				Speak "L'infezione è andata troppo oltre. Dovevi venire prima."
+			End_If
+		Else
+			Speak "Non mi sembra davvero che tu abbia una infezione. Forse è un problema più radicale, heh heh."
+		End_If
+		Call giveMoney($AGENT,cost)
+	End_If
+	If req = "s2"
+		Speak ronald,$AGENT,"Bene, dimmi l'URL dell'immagine che hai scelto. Controlla bene se non vuoi sprecare i vostri soldi!"
+		SetAdd ronald.todo,$AGENT.name,"avatar"
+		Return true
+	End_If
+	If req = "s3"
+		If SetLen(getObjectsType($AGENT,"weapon.personal")) > 0
+			Speak ronald,$AGENT,"Ce l'avete già, non c'è nulla da ripristinare"
+		Else
+			Call MakeWeapon($AGENT.pw,$AGENT)
+			Speak ronald,$AGENT,"Fatto!"
+			Return true
+		End_If
+		Call giveMoney($AGENT,cost)
+	End_If
+	If req = "s4"
+		Speak "Bene, ditemi che cosa devo scrivere!"
+		SetAdd ronald.todo,$AGENT.name,"msg"
+		Return true
+	End_If
+	Return false
+End_Sub
+
+Function restoreClass(person)
+	If Not(IsPlayer(person))
+		Speak SYS,$AGENT,"Non si può eseguire sui personaggi robot"
+		Return False
+	End_If
+	If person.type=1 And person.gender = "M"
+		person.Classe = "Guerriero"
+		Return true
+	End_If
+	If person.type=1 And person.gender = "F"
+		person.Classe = "Guerriera"
+		Return true
+	End_If
+	If person.type=2 And person.gender = "M"
+		person.Classe = "Chierico"
+		Return true
+	End_If
+	If person.type=2 And person.gender = "F"
+		person.Classe = "Incantatrice"
+		Return true
+	End_If
+	If person.type=4 And person.gender = "M"
+		person.Classe = "Artigiano"
+		Return true
+	End_If
+	Speak $AGENT,"Ancora non disponibile per questo tipo di personaggio."
+	Return False
+End_Function
+
+EVENT flag_whenDropped
+	Dim builder = $AGENT
+	Dim buildingname = "Casa di " + builder.name
+	Dim guild = buildingname
+	Dim where = $TARGET
+	If rookie = null ' Flag dropped in wrong area
+		Print "Rookie non mi segue fino qui."
+		Return false
+	End_If
+	If containsType(where,"house",false)
+		Move rookie,where
+		Speak rookie,$AGENT,"Qui è meglio di no: c'è già un edificio. Cercate altrove."
+		Return false
+	End_If
+	If Not(SetContainsKey(rookie.house_places,where.id))
+		Move rookie,where
+		Speak rookie,$AGENT,"Qui non è un luogo adatto. Cercate altrove."
+		Return false
+	End_If
+	'If QG... 
+		guild = guildSubscribed($AGENT)
+		buildingname = "Quartier generale della " + guildnames(guild)
+	'End_If
+	Dim req = rookie.requests($OWNER.housetype)
+	Move rookie, where
+	new = buildBuilding($OWNER.housetype,where,buildingname,guild)
+	buildingtypes(buildingname) = $OWNER.housetype
+	buildingplaces(buildingname) = where.id
+	buildingguilds(buildingname) = guild
+	saveSetting "ctx_buildingtypes",buildingtypes
+	saveSetting "ctx_buildingplaces",buildingplaces
+	saveSetting "ctx_buildingguilds",buildingguilds
+	Speak "Ecco signore! Ritornate fra qualche minuto, giusto il tempo di sistemare gli interni..."
+	Journal "Nuovo Quartier Generale!",guildwebs(guild),"Qualcuno ha fatto costruire un nuovo Quartier Generale per la gilda "&guildnames(guild)&".\nSi trova nella zona chiamata: <strong>"&where.name&"</strong>\n ed è "&Replace(rookie.choices(buildingtypes(buildingname)),"Costruire ",""),"news*gilda:"&guildnames(guild)
+End_EVENT
+
+Function buildBuilding(housetype,where,buildingname,guild)
+	Dim imagecomps = Split(rookie.houseimages(housetype),"|")
+	Dim imagefile = imagecomps(1)
+	Dim imagewidth = imagecomps(2)
+	Dim imageheight = imagecomps(3)
+	Dim showx = (400-imagewidth) / 2
+	If where = null
+		Debug "Luogo inesistente in buildBuilding: "+ where
+		Return null
+	End_If
+	If guild <> null
+		Dim logo = guildlogos(guild)
+		If logo <> null
+			Call NewItem(where,"logo " + guildnames(guild),"E' il logo di " + guildnames(buildingguilds(buildingname)),NewImage(logo,32,32),"type=logo,showmode=1,hideable=0,showy=200,showx="+(showx+imagewidth/2))
+		End_If
+	End_If
+	Dim new = NewItem(where,buildingname,buildingname,NewImage(imagefile,imagewidth,imageheight),"capacity=100,showmode=1,showy=50,showx="+showx+",type=house,dark=1,hideable=0,showPolicyPeople=1")
+	new.innerimage = NewImage("uw2/inner.gif",400,230)
+	If SetContainsKey(guildnames,guild) ' Guild still exists
+		new.guild = guild
+		new.Resist = getGuildCount(guild)*10
+		new.Capacit = 1+getGuildCount(guild)
+		new.capacity = 10*new.Capacit
+	Else
+		new.guild = null
+		new.Resist = 50
+		new.Capacit = 5
+		new.capacity = 25
+	End_If
+	If logo <> null
+		new.icon = logo
+	End_If
+	AttachEvent new,"onReceive","building_onReceive"
+	SetPanel where,"penterexit"
+	SetPanel new,"penterexit"
+	If tournament=2 And guild = assassinguild
+		Dim new1 = NewItem(new,"un biglietto","",NewImage("pergamena.gif",100,100),"icon=scroll.gif,pickable,volume=0,showmode=2")
+		new1.description = "Il biglietto dice:<P><i>Mi dispiace doverti lasciare questa lettera, so di avervi messo nei guai. Lei diceva che ci sarebbe stata fedele, ma non potevamo fidarci di lei, e io lo sapevo. Ci avrebbe traditi, io la conoscevo troppo bene.<P>Farò in modo che la mia colpa non ricada sugli altri, dì loro che non potuto fare altrimenti.<P>Ti prometto che da dove sto per andare, non sentirai più parlare di me.<P>Addio.</I>"
+	End_If
+	Return new
+End_Function
+
+EVENT building_onReceive
+	Dim person = $TARGET
+	Dim private
+	If person <> null
+		If Left($OWNER.name,7) = "Casa di" 'Private house
+			private = true
+			If LCase(person.name) <> LCase(Right($OWNER.name,Len(person.name))) And Not(person.master)
+				Print "Non è casa mia..."
+				Move person,$OWNER.container
+				Return false
+			End_If
+		Else
+			If LCase(person.guild) <> LCase($OWNER.guild) And Not(person.master) And $OWNER.guild <> null
+				Print "Non appartengo alla <B>" + guildnames($OWNER.guild) + "</B>... e questo è il loro Quartier Generale."
+				Move person,$OWNER.container
+				Return false
+			Else
+				If containsUnique(person)
+					Print "Non posso entrare perchè porto con me un oggetto unico."
+					Move person,$OWNER.container
+					Return false
+				End_If
+			End_If
+		End_If
+	End_If
+	If Not(private Or $OWNER.guild=null) 
+		If $OWNER.laststats <> getTime("dd")
+			Dim new = NewItem(person,"situazione "+ guildnames($OWNER.guild),"...",NewImage("pergamena.gif",100,100),"icon=scroll.gif,showmode=2,vanishing,pickable,volume=0")
+			new.description = getGuildKillStats($OWNER.guild,true)
+			AttachEvent new,"whenPicked","stats_whenPicked"
+			$OWNER.laststats = getTime("dd")
+			$OWNER.lastreporter = person.name
+		Else
+			If $OWNER.lastreporter
+				Print "Le ultime statistiche sono state consegnate a: " + $OWNER.lastreporter
+			End_If
+		End_If
+	End_If
+END_EVENT
+
+
+EVENT stats_whenPicked
+	$OWNER.container.lastreporter = $AGENT.name
+End_EVENT
+
+EVENT kovalsky.onLook
+	Speak "Salve, sono Kovalsky. Serve qualcosa?", "Ho delle merci rare, ho viaggiato molto per portarle qui","Mi fermo solo per pochi giorni, approfittane."
+	$AGENT.__clearFocus=true
+	$OWNER.__clearInfo=true
+END_EVENT
+
+EVENT lunarg.onLooseItem
+        ' Management of sold items
+        If $TARGET.seller <> ""
+            Display "E' in vendita."
+	    Speak $TARGET.seller, $AGENT, "Costa " + $TARGET.Valore + " monete...", "Ti serve " + $TARGET.name + " eh? Ti faccio un buon prezzo.", "Ti tratto bene: "+ $TARGET.Valore + " monete, che ne dici?"
+            Return false
+        End_If
+END_EVENT
 
 END_SCRIPTS
 
