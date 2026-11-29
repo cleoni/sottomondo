@@ -1,8 +1,7 @@
 WORLD
 	NAME    	Sottomondo
-	CLUSTER		Sottomondo
-	VERSION    	10.0.0
-	' Testato su DimensioneX 7.1.5
+	VERSION    	12.0.0
+	' Testato su DimensioneY
 	'AUTHOR    	Cristiano Leoni, LFicarra, Krisaore
 	'
 	SITE    	https://www.sottomondo.org/
@@ -16,7 +15,6 @@ WORLD
 	SAVEGAME_PERSISTENCE	2
 	INTERPHONE	1
 	' The following only for network (light) mode
-	COUNTERHTML	</div><div><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><script async src="https://www.googletagmanager.com/gtag/js?id=G-8PHSJ9N11D"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-8PHSJ9N11D')</script>
 	MUTING		1
 
 GUI
@@ -334,7 +332,8 @@ ROOM lake
 ROOM dhall
 	NAME	ingresso dei nani
 	DESCRIPTION	Una piazza aperta con una fontana sotterranea ed una luce illumina un camino molto singolare.
-	IMAGE S 450x205	SHOWAREA 300,430,-1 dwarvenhall2.jpg
+'	IMAGE S 450x205	SHOWAREA 300,430,-1 dwarvenhall2.jpg
+	IMAGE S SHOWAREA 300,430,-1 dwarvenhall2.jpg
 	ATTRLIST	map=uw1_map_floor-2.gif,mapx=157,mapy=63
 
 ROOM cave1
@@ -381,13 +380,50 @@ ROOM cave7
 
 ROOM gateroom
 	NAME	cancello catacombe
-	DESCRIPTION	C'e' un cancello chiuso illuminato da due fuochi posti ai suoi lati
+	DESCRIPTION	C'e' un cancello illuminato da due fuochi posti ai suoi lati
 	IMAGE S gateroom.jpg
 	ATTRLIST	map=map_uw3.gif,mapx=133,mapy=108
 
 ROOM hellfire
 	NAME	cella
 	PANEL	initial
+
+ROOM catecomb1
+	NAME nelle catacombe 1
+	DESCRIPTION	Queste sono le catacombe. Un tempo, luogo di riparo per i perseguitati.
+	IMAGE	S	SHOWAREA 105,335,-1	uw3/catecomb1.jpg
+	ATTRLIST	mapx=133,mapy=76
+
+ROOM catecomb2
+	NAME nelle catacombe 2
+	IMAGE	S	uw3/catecomb2.jpg
+	ATTRLIST	mapx=98,mapy=77
+
+ROOM catecomb3
+	NAME nelle catacombe 3
+	IMAGE	S	uw3/catecomb3.jpg
+	ATTRLIST	mapx=66,mapy=77
+
+ROOM catecomb4
+	NAME nelle catacombe 4
+	DESCRIPTION	Questo canale sotterraneo è alimentato probabilmente dalle acque del fiume vicino.
+	IMAGE	S	SHOWAREA 250,-1,-1	uw3/catecomb4.jpg
+	ATTRLIST	mapx=22,mapy=77
+
+ROOM catecomb5
+	NAME nelle catacombe 5
+	IMAGE	S	uw3/catecomb5.jpg
+	ATTRLIST	mapx=165,mapy=77
+
+ROOM catecomb6
+	NAME nelle catacombe 6
+	IMAGE	S	uw3/catecomb6.jpg
+	ATTRLIST	mapx=131,mapy=49
+
+ROOM catecomb7
+	NAME nelle catacombe 7
+	IMAGE	S	uw3/catecomb7.jpg
+	ATTRLIST	mapx=130,mapy=16
 
 END_ROOMS
 
@@ -414,7 +450,7 @@ MLINK st1 N-gateroom	D
  	IMAGE		72x45	blank.gif
  	SHOW	ONSCREEN	60,15 FOR 45.jpg
 MLINK st1a gateroom-N	U	NAME		scale
-LINK c1 gateroom-gateroom	S
+LINK c1 gateroom-catecomb1	S	NAME cancello
 MLINK tr1 gateroom-dhall D
 	NAME		botola
 	ATTRLIST	open=0,locked=1,unlocker=key3,linked=tr1a,imageOpen=tdopen.gif,imageClosed=td.gif
@@ -424,8 +460,8 @@ MLINK tr1 gateroom-dhall D
 MLINK tr1a dhall-gateroom U
 	NAME		botola
 	ATTRLIST	open=0,locked,unlocker=key3,linked=tr1,imageOpen=dhall_open.jpg,imageClosed=blank.gif
- 	IMAGE		128x108	blank.gif
- 	SHOW		ONSCREEN	323,96
+ 	IMAGE		114x121	blank.gif
+ 	SHOW		ONSCREEN	283,109
 LINK w11 P-chapel	E
 LINK w12 T-R2		W
 LINK w12a T-bank	S
@@ -517,6 +553,12 @@ LINK w34 upstcorr-seat N
 	ICON	icoDoor.gif
 	IMAGE	53x77 blank.gif
 	SHOW ONSCREEN	177,90 FOR upcorrn.jpg
+LINK c2 catecomb1-catecomb2	W
+LINK c3 catecomb2-catecomb3	W
+LINK c4 catecomb3-catecomb4	W
+LINK c5 catecomb1-catecomb5	E
+LINK c6 catecomb1-catecomb6	S
+LINK c7 catecomb6-catecomb7	S
 
 END_LINKS
 
@@ -549,7 +591,7 @@ CHARACTER guard
 	DESCRIPTION	Che cosa vorrebbe fare con quella spada...?
 	POSITION	E
 	IMAGE 		55x90	guard.gif
-	ATTRLIST	type=1,Classe=Guerriero,Livello=2,Forza=2,weapon=weapon.02.02.0000.sword,steady=1,nohands=1,keeper=1,pacific,noteleport
+	ATTRLIST	type=1,Classe=Guerriero,Livello=2,Forza=2,weapon=weapon.02.sword,steady=1,nohands=1,keeper=1,pacific,noteleport
 	SHOW 		ONSCREEN	160,55 FOR 18.png
 
 CHARACTER merlin
@@ -759,7 +801,7 @@ ITEM	firespell
 	NAME	incantesimo del Fuoco
 	POSITION	rndSet(setAll)
 	DESCRIPTION	Una piccola pietra con uno strano simbolo impresso sopra.<BR>Un'iscrizione incisa nella roccia dice: Quando questo incantesimo è usato da un mago, può provocare danno ai propri nemici.
-	ATTRLIST	type=spell.attack.02.02.0004.fire,pickable,Potenza=2,Valore=20,sound=roarlong2.wav,Livello=2
+	ATTRLIST	type=spell.attack.02.fire,pickable,Potenza=2,Valore=20,sound=roarlong2.wav,Livello=2
 	ICON		spellfire.gif
 	IMAGE		48x48 spellfire.gif
 	SHOW		ICON 30,110 FOR 44.jpg
@@ -768,7 +810,7 @@ ITEM	windspell
 	NAME	incantesimo del Vento
 	POSITION	rndSet(setAll)
 	DESCRIPTION	Una piccola pietra con uno strano simbolo impresso sopra.<BR>Un'iscrizione incisa nella roccia dice: Quando questo incantesimo è usato da un mago, può provocare danno ai propri nemici.
-	ATTRLIST	type=spell.attack.01.01.0040.wind,pickable,Potenza=1,Valore=15,sound=wind.wav,Livello=1
+	ATTRLIST	type=spell.attack.01.wind,pickable,Potenza=1,Valore=15,sound=wind.wav,Livello=1
 	ICON		spellwind.gif
 	IMAGE		48x48 spellwind.gif
 	SHOW		ICON
@@ -816,7 +858,7 @@ ITEM	sword
 	NAME 		spada
 	POSITION	guard
 	DESCRIPTION	Una spada elegante e in buono stato.
-	ATTRLIST	type=weapon.02.02.0000.sword,pickable,Potenza=2,Valore=20,sound=swordlong.wav,Livello=2
+	ATTRLIST	type=weapon.02.sword,pickable,Potenza=2,Valore=20,sound=swordlong.wav,Livello=2
 	ICON		sword1.gif
 	IMAGE		40x40 sword1.gif
 	ZOOMIMAGE	300x225	sword_revenge.jpg
@@ -826,7 +868,7 @@ ITEM	sword2
 	NAME 		spada
 	POSITION	armory
 	DESCRIPTION	Una spada elegante e in buono stato.
-	ATTRLIST	pickable,type=weapon.02.02.0000.sword,seller=auron,Potenza=2,Valore=20,sound=swordlong.wav,Livello=2
+	ATTRLIST	pickable,type=weapon.02.sword,seller=auron,Potenza=2,Valore=20,sound=swordlong.wav,Livello=2
 	ICON		sword1.gif
 	IMAGE		40x40 sword1.gif
 	ZOOMIMAGE	300x225	sword_revenge.jpg
@@ -836,7 +878,7 @@ ITEM	dagger
 	NAME 		pugnale
 	POSITION	armory
 	DESCRIPTION	Un normalissimo pugnale
-	ATTRLIST	type=weapon.01.01.0000.dagger,pickable,seller=auron,Potenza=1,Valore=10,sound=sword1.wav,Livello=1
+	ATTRLIST	type=weapon.01.dagger,pickable,seller=auron,Potenza=1,Valore=10,sound=sword1.wav,Livello=1
 	ICON		sword1.gif
 	IMAGE		30x30 sword1.gif
 	SHOW		ONSCREEN 7,10 FOR 44.jpg
@@ -845,7 +887,7 @@ ITEM	axe
 	NAME 		ascia
 	POSITION	cave4
 	DESCRIPTION	Un'ascia bella pesante.
-	ATTRLIST	type=weapon.03.03.0000.axe,pickable,Potenza=3,Valore=30,sound=sword2.wav,Livello=3
+	ATTRLIST	type=weapon.03.axe,pickable,Potenza=3,Valore=30,sound=sword2.wav,Livello=3
 	ICON		dblaxe.gif
 	IMAGE		40x40 dblaxe.gif
 	SHOW		ONSCREEN
@@ -856,7 +898,7 @@ ITEM	bodyiron
 	NAME 		armatura di ferro
 	POSITION	armory
 	DESCRIPTION	Una armatura di ferro.
-	ATTRLIST	type=armour.02.05.0000.iron,pickable,seller=auron,Protezione=5,Valore=25,volume=0,Livello=2,material=iron
+	ATTRLIST	type=armour.05.iron,pickable,seller=auron,Protezione=5,Valore=25,volume=0,Livello=2,material=iron
 	ICON		bodyprot4.gif
 	IMAGE		32x32 bodyprot4.gif
 	SHOW		ONSCREEN 186,73 FOR 44.jpg
@@ -865,7 +907,7 @@ ITEM	shieldwood
 	NAME 		scudo di legno
 	POSITION	salon1
 	DESCRIPTION	Uno scudo di legno.
-	ATTRLIST	type=shield.01.01.0000.wood,pickable,Protezione=1,Valore=15,Livello=1,material=wood
+	ATTRLIST	type=shield.01.wood,pickable,Protezione=1,Valore=15,Livello=1,material=wood
 	ICON		shieldwood3.gif
 	IMAGE		32x32 shieldwood3.gif
 	SHOW		ONSCREEN
@@ -874,7 +916,7 @@ ITEM	shieldiron
 	NAME 		scudo di ferro
 	POSITION	armory
 	DESCRIPTION	Uno scudo di ferro.
-	ATTRLIST	type=shield.02.05.0000.iron,pickable,seller=auron,Protezione=5,Valore=25,Livello=2,material=iron
+	ATTRLIST	type=shield.02.iron,pickable,seller=auron,Protezione=5,Valore=25,Livello=2,material=iron
 	ICON		shieldiron3.gif
 	IMAGE		32x32 shieldiron3.gif
 	SHOW		ONSCREEN 186,110 FOR 44.jpg
@@ -884,7 +926,7 @@ ITEM	helmet1
 	NAME 		elmetto semplice
 	POSITION	castletop
 	DESCRIPTION	Un elmetto da guerra di tipo leggero.
-	ATTRLIST	type=helmet.01.01.0000.wood,pickable,Protezione=1,Valore=15,volume=0,Livello=1,material=wood
+	ATTRLIST	type=helmet.01.wood,pickable,Protezione=1,Valore=15,volume=0,Livello=1,material=wood
 	ICON		cap3.gif
 	IMAGE		48x48 cap3.gif
 	SHOW		ICON
@@ -893,7 +935,7 @@ ITEM	helmet2
 	NAME 		elmetto di ferro
 	POSITION	salon2a
 	DESCRIPTION	Un elmetto da guerra di tipo pesante.
-	ATTRLIST	type=helmet.02.05.0000.iron,pickable,Protezione=5,Valore=25,volume=0,Livello=2,material=iron
+	ATTRLIST	type=helmet.02.iron,pickable,Protezione=5,Valore=25,volume=0,Livello=2,material=iron
 	ICON		helmet5.gif
 	IMAGE		48x48 helmet5.gif
 	SHOW		ICON
@@ -1063,6 +1105,7 @@ SETS
 SET setCastle	R4,J,N,P,biblio,hall,salotto,bar,gateroom,upstairs
 SET setAll	J,N,P,biblio,salotto,armory,chapel,bar,R2,B,C,D,E,F,G,gateroom,dhall,upstairs,cell,bscell,cave1,cave2,cave3,cave4,cave5,cave6,cave7,salon1,salon2,salon2a,castletop,upstcorr,seat,warroom
 SET setCovered	Start,guildroom,bank,cell,bscell,R4,J,N,P,armory,hall,biblio,salotto,chapel,bar,gateroom,upstairs,dhall,cave1,cave2,cave3,cave4,cave5,cave6,cave7,salon1,salon2,salon2a,upstcorr,seat,bedroom,warroom
+SET setUw3	catecomb1,catecomb2,catecomb3,catecomb4,catecomb5,catecomb6,catecomb7
 END_SETS
 
 
@@ -1091,10 +1134,9 @@ EVENT onStart
 	arrDrinks = NewSet("1=una birra,2=del vino,3=del succo d'uva")
 	arrShopkeepers = NewArray("auron")
 	msgKingQueen = NewSet("F=regina,M=re")
-	guard.weapons = NewArray("weapon.02.02.0000.sword")
+	guard.weapons = NewArray("weapon.02.sword")
 	Call LoadContext() ' Reads game saved status from disk
 	Call updFrontpageText()
-	Call doRndMusic()
 	' Create vampire or ghost
 	Call popMonster(6,monstersPopupSet)
 	' Create werewolf
@@ -1514,7 +1556,7 @@ EVENT merlin.onLook
 			arr($AGENT.name)=1
 		End_If
 	Else
-		merlinphrase="Clicca [SALVA] per salvare la partita e [SALVA E ESCI] prima di smettere."
+		merlinphrase="Clicca [SALVA] per salvare la situazione attuale."
 	End_If
 
 	If merlinphrase3 = null
@@ -1804,7 +1846,7 @@ EVENT onChooseSorceress
 EVENT onChooseArtisan
 	$AGENT.type = 4
 	$AGENT.Classe = "Artigiano"
-        $AGENT.image = NewImage("paesant.gif",60,94)
+    $AGENT.image = NewImage("paesant.gif",60,94)
 	$AGENT.gender = "M"
 	$AGENT.suffersound = rndSet(setSndHumanYell)
 	template.description = "Artigiano: è in grado di estrarre il metallo dai minerali e di costruire oggetti.<br>Scegli questo se sei propenso al lavoro e al commercio più che al combattimento."
@@ -3044,9 +3086,6 @@ EVENT gateroom.onLoose
 		Print $AGENT,"Io non posso oltrepassare quel cancello. E' un'area riservata a chi ha Livello=1."
 			Return False
 		End_If
-		' User is exiting to Area 3
-		MoveOutside $AGENT,"Sottomondo3"
-		Return False
 	End_If
 End_EVENT
 
@@ -3980,14 +4019,14 @@ Function onUseWith_Local
 				PlaySound $AGENT.container,"hitmetal1.wav"
 				Dim new
 				If $AGENT.Livello < 3
-					new = NewItem($AGENT.container,"pugnale","Un normalissimo pugnale.",NewImage("sword1.gif",30,30),"type=weapon.01.01.0000.dagger,pickable,Potenza=1,Valore=10,sound=sword1.wav,icon=sword1.gif,showmode=1,Livello=1")
+					new = NewItem($AGENT.container,"pugnale","Un normalissimo pugnale.",NewImage("sword1.gif",30,30),"type=weapon.01.dagger,pickable,Potenza=1,Valore=10,sound=sword1.wav,icon=sword1.gif,showmode=1,Livello=1")
 				End_If
 				If $AGENT.Livello >= 3 And $AGENT.Livello < 5
-					new = MakeItem("weapon.02.02.0000.sword",$AGENT)
+					new = MakeItem("weapon.02.sword",$AGENT)
 					Move new,$AGENT.container
 				End_If
 				If $AGENT.Livello >= 5
-					new = MakeItem("weapon.03.03.0000.axe",$AGENT)
+					new = MakeItem("weapon.03.axe",$AGENT)
 					Move new,$AGENT.container
 				End_If
 				If new <> null
@@ -4058,10 +4097,9 @@ EVENT Start.onReceive
 	newobj.description = newobj.description & "<ol><li>Cerca di restare vivo/a!</li>"
 	newobj.description = newobj.description & "<li>Clicca ["+htmlIcon("pansave.gif","Salva")+" SALVA] per salvare la tua situazione, così non dovrai ricominciare se ti succede qualcosa. (Prova adesso)</li>"
 	newobj.description = newobj.description & "<li>Se ti perdi usa la ["+htmlIcon("panmap.gif","Mappa")+" MAPPA] per capire dove sei.</li>"
-	newobj.description = newobj.description & "<li>Come nuovo giocatore hai un credito di 100 monete d'oro. Vai a ritirarle presso la <b>banca</b> di Garumir. Si trova nell'<b>angolo sud-est</b> del cortile.</li>"
 	newobj.description = newobj.description & "<li>Quando hai ritirato le tue monete, spendile per comprare qualcosa di utile: Non andare in giro senza <b>una pozione rigeneratrice</b> e comprati anche <b>un'arma o un incantesimo</b> e uno <b>scudo</b>!</li>"
 	newobj.description = newobj.description & "<li>Ricorda che nelle catacombe del castello trovi nemici meno esperti e più facili da battere, se vuoi fare un pò di pratica e incrementare <b>Esperienza</b> e <b>Livello</b>.</li>"
-	newobj.description = newobj.description & "<li>Se qualcuno di dà fastidio o ti importuna, non esitare a segnalarlo sulla nostra pagina Facebook (link sul pannello comandi)</li>"
+	newobj.description = newobj.description & "<li>Se qualcuno ti importuna, non esitare a contattare il Supporto sul sito o nel gruppo Telegram</li>"
 	newobj.description = newobj.description & "<li>Lo scopo principale del gioco è <b>mantenere il controllo del regno</b>. Ci sono però tanti altri obbiettivi nascosti. Scoprili!</li>"
 	newobj.description = newobj.description & "</ol>"
 	newobj.description = newobj.description & "<p><b>Memorizza queste istruzioni adesso</b>. Se lasci cadere per terra questa pergamena, si autodistruggerà automaticamente.</p>"
@@ -4227,24 +4265,28 @@ End_Function
 ' w must not be null
 ' person must exist and must be of guild "comp2"
 Function war_notify(w,person)
-	Speak SYS,person,"La gilda <b>"+guildnames(w("comp1"))+"</b> vi ha <b>dichiarato guerra</b>! AVVISA I TUOI ALLEATI!"
-	Dim link=gameinfo("site")&"?page_id=32"
-	Dim text = "La gilda <b>"&guildnames(w("comp1"))&"</b> ha dichiarato GUERRA alla gilda <b>"&guildnames(w("comp2"))&"</b>. La notifica è stata ricevuta da "&UserCardLink(person.name)&" e ora lo scontro sarà inevitabile."&Chr(13)&"Per maggiori informazioni vedi: <a href="&link&">Guerra delle Gilde</a>!"
-	Journal ""&guildnames(w("comp1"))&" dichiara guerra a "&guildnames(w("comp2"))&"!",link,text,"news*utente:"&person.name&"*gilda:"&guildnames(tmp)
-	If w("starting") <> null
-		' Starting time already defined
-		If w("starting") > getTime("yyyyMMddHHmm")
-			Speak SYS,$WORLD,"La guerra <b>"+w("name")+"</b> inizierà il "+FormatTs(w("starting"))+"!"
+	If SetLen(w)>0
+		Speak SYS,person,"La gilda <b>"+guildnames(w("comp1"))+"</b> vi ha <b>dichiarato guerra</b>! AVVISA I TUOI ALLEATI!"
+		Dim link=gameinfo("site")&"?page_id=32"
+		Dim text = "La gilda <b>"&guildnames(w("comp1"))&"</b> ha dichiarato GUERRA alla gilda <b>"&guildnames(w("comp2"))&"</b>. La notifica è stata ricevuta da "&UserCardLink(person.name)&" e ora lo scontro sarà inevitabile."&Chr(13)&"Per maggiori informazioni vedi: <a href="&link&">Guerra delle Gilde</a>!"
+		Journal ""&guildnames(w("comp1"))&" dichiara guerra a "&guildnames(w("comp2"))&"!",link,text,"news*utente:"&person.name&"*gilda:"&guildnames(tmp)
+		If w("starting") <> null
+			' Starting time already defined
+			If w("starting") > getTime("yyyyMMddHHmm")
+				Speak SYS,$WORLD,"La guerra <b>"+w("name")+"</b> inizierà il "+FormatTs(w("starting"))+"!"
+			Else
+				' Start now
+				Call war_start(w("comp1"),w("comp2"),w("duration"),w("name"))
+			End_If
 		Else
-			' Start now
-			Call war_start(w("comp1"),w("comp2"),w("duration"),w("name"))
+			If war_schedule(w("comp1"),w("comp2"),w("timestamp"),w("duration"),notifyinterval)
+				Speak SYS,$WORLD,"La guerra <b>"+w("name")+"</b> inizierà tra "+FormatTimeInterval(notifyinterval)+" da adesso!!!"
+			Else
+				Speak SYS,person,"Impossibile preparare la guerra."
+			End_If
 		End_If
 	Else
-		If war_schedule(w("comp1"),w("comp2"),w("timestamp"),w("duration"),notifyinterval)
-			Speak SYS,$WORLD,"La guerra <b>"+w("name")+"</b> inizierà tra "+FormatTimeInterval(notifyinterval)+" da adesso!!!"
-		Else
-			Speak SYS,person,"Impossibile preparare la guerra."
-		End_If
+		Debug "WARNING: Called war_notify with w=" & w
 	End_If
 End_Function
 

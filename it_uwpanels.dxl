@@ -192,8 +192,6 @@ PANEL default
 	CR
 	BUTTON save
 		ICON	pansave.gif
-	BUTTON savexit
-		ICON	pansavexit.gif
 	BUTTON logout
 		ICON	panlogout.gif
 	LABEL "<br/><br/><a TITLE='Classifica giocatori - Sei tra i migliori? Scoprilo!' TARGET=_blank HREF='https://www.sottomondo.org/classifiche/' style='text-decoration:none;font-size:0.8em'><IMG ALT=Classifiche SRC=https://www.sottomondo.org/uwpics/crown.gif WIDTH=16 HEIGHT=16 BORDER=0> Classifiche</A>"
