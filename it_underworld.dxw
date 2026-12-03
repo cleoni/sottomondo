@@ -1,6 +1,6 @@
 WORLD
 	NAME    	Sottomondo
-	VERSION    	12.1
+	VERSION    	12.2
 	' Testato su DimensioneY
 	'AUTHOR    	Cristiano Leoni, LFicarra, Krisaore
 	'
@@ -1910,13 +1910,78 @@ EVENT onNew
 		Call doJail($AGENT,$AGENT.name,SYS)
 	End_If
 
-'	If dbdown
-'		Print "<B>Problema tecnico al DB - Stai giocando con il profilo di riserva</B>"
-'		$AGENT.__backupprofile = true
-'	End_If
-
 	PlaySound $WORLD,"connect.wav"
-	Call onNew_local ' Calls local onNew subroutine
+
+	'Speak $AGENT,frontpagetext
+
+	'****************
+	' Wars management
+	'****************
+	Dim w = war_menaced($AGENT.guild)
+	If w <> null
+		Call war_notify(w,$AGENT)
+		Return
+	End_If
+	Dim w = war_running($AGENT.guild)
+	If w <> null
+		If w("finishes") <> null And w("finishes") < getTime("yyyyMMddHHmm")
+			'Update stats
+			Call getGuildKillStats(w("comp1"),false)
+			Call getGuildKillStats(w("comp2"),false)
+			'Record in past wars
+			pastwars(w("name")) = "Finita il " + getTime("dd/MM/yyyy") + ": " + WarComment(w,w("comp1"),w("comp2"),true)
+			Call war_result(w,w("comp1"),w("comp2"),$AGENT)
+			saveSetting "ctx_pastwars",pastwars
+			SetRemove guildwars,w("comp1")+"*"+w("comp2")
+			SetRemove guildwars,w("comp2")+"*"+w("comp1")
+			saveSetting "ctx_guildwars",guildwars
+			Speak SYS,$WORLD,"La guerra <b>"+w("name")+"</b> è TERMINATA!!"
+		Else
+			Speak SYS,$AGENT,"Siete in guerra: <b>"+w("name")+"</b>!!"
+		End_If
+	End_If
+
+	'****************
+	' Debug modes
+	'****************
+	If debugtype = ""
+		Return
+		' Quick exit
+	End_If
+
+	If debugtype="shop"
+		Move $AGENT,armory
+		$AGENT.Livello=7
+		Call giveMoney($AGENT,500)
+	End_If
+	If debugtype="craft"
+		Call NewItem($AGENT,"pietra","E' un blocco di minerale roccioso.",NewImage("spelltablet.gif",48,48),"pickable,showmode=2,icon=spelltablet.gif,type=stone,Valore=2")
+		Move shieldwood,$AGENT
+	End_If
+	If debugtype=2
+		mode=2
+		w21a.locked=false
+		w21b.locked=false
+		w22a.locked=false
+		w22b.locked=false
+		w32a.locked=false
+		w32b.locked=false
+		'population = 200
+		'Move $AGENT, seat
+		Dim crown = getContainedType($WORLD,"crown")
+		If Exists(crown)
+			Move crown,$AGENT
+		Else
+			Call NewKing($AGENT,false)
+		End_If
+		richness=30
+		Call livePopulation($AGENT)
+	End_If
+	If debugtype
+		Call giveMoney($AGENT,2000)
+	End_If
+	$AGENT.lastreporter = ""
+
 End_EVENT
 
 
@@ -2574,14 +2639,6 @@ EVENT onSave
 	'End_If
 	If $OWNER.container = bedroom
 		Return "In questa stanza non si può fare."
-	End_If
-	If dbdown
-		Display $OWNER,"Non si può fare a causa di un problema tecnico. Aspettiamo ancora un pò."
-		Return false
-	End_If
-	If $OWNER.__backupprofile
-		Display $OWNER,"Stai usando il profilo di riserva e non lo puoi salvare."
-		Return false
 	End_If
 	If debugmode Or (kingTicks-$OWNER.ticksaved) > 8
 		$OWNER.ticksaved = kingTicks
@@ -3366,6 +3423,19 @@ Function containsSubtype(container,type,recursive)
 		Return res
 	End_If
 	Return res
+End_Function
+
+' containsLinkType
+' checks whether the specified room has an exit link of the specified type
+' returns true or false
+Function containsLinkType(room,ltype)
+	Dim l
+	For Each l In getLinksFrom(room)
+		If l.type = ltype
+			Return true
+		End_If
+	Next
+	Return false
 End_Function
 
 ' getContainedType
@@ -7390,7 +7460,7 @@ EVENT onStart
 	Call popMonster(avgPowerHumans,monstersPopupSet)
 	Call NewItem(RndSet(setCastle),"bomba","E' una bomba.",NewImage("bomb.gif",40,40),"type=bomb,pickable,Valore=10,sound=match.wav,icon=bomb.gif,showmode=2")
 	If debugtype<>0 Or mode=2
-		Dim passg = NewItem(cave7,"un passaggio","Una uscita all'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
+		Call openCavePassage()
 		tr1.locked=0
 		tr1a.locked=0
 	End_If
@@ -7440,78 +7510,6 @@ Sub config()
 	guildwar_mindiff = 2 ' Minimum difference for win (kills per player)
 	guildwar_prizeperc = 0.01 ' Percentage for prizes
 	guildwar_cost = 10 ' Cost for war declaring
-End_Sub
-
-Sub onNew_local()
-	'Speak $AGENT,frontpagetext
-
-	'****************
-	' Wars management
-	'****************
-	Dim w = war_menaced($AGENT.guild)
-	If w <> null
-		Call war_notify(w,$AGENT)
-		Return
-	End_If
-	Dim w = war_running($AGENT.guild)
-	If w <> null
-		If w("finishes") <> null And w("finishes") < getTime("yyyyMMddHHmm")
-			'Update stats
-			Call getGuildKillStats(w("comp1"),false)
-			Call getGuildKillStats(w("comp2"),false)
-			'Record in past wars
-			pastwars(w("name")) = "Finita il " + getTime("dd/MM/yyyy") + ": " + WarComment(w,w("comp1"),w("comp2"),true)
-			Call war_result(w,w("comp1"),w("comp2"),$AGENT)
-			saveSetting "ctx_pastwars",pastwars
-			SetRemove guildwars,w("comp1")+"*"+w("comp2")
-			SetRemove guildwars,w("comp2")+"*"+w("comp1")
-			saveSetting "ctx_guildwars",guildwars
-			Speak SYS,$WORLD,"La guerra <b>"+w("name")+"</b> è TERMINATA!!"
-		Else
-			Speak SYS,$AGENT,"Siete in guerra: <b>"+w("name")+"</b>!!"
-		End_If
-	End_If
-
-	'****************
-	' Debug modes
-	'****************
-	If debugtype = ""
-		Return
-		' Quick exit
-	End_If
-
-	If debugtype="shop"
-		Move $AGENT,armory
-		$AGENT.Livello=7
-		Call giveMoney($AGENT,500)
-	End_If
-	If debugtype="craft"
-		Call NewItem($AGENT,"pietra","E' un blocco di minerale roccioso.",NewImage("spelltablet.gif",48,48),"pickable,showmode=2,icon=spelltablet.gif,type=stone,Valore=2")
-		Move shieldwood,$AGENT
-	End_If
-	If debugtype=2
-		mode=2
-		w21a.locked=false
-		w21b.locked=false
-		w22a.locked=false
-		w22b.locked=false
-		w32a.locked=false
-		w32b.locked=false
-		'population = 200
-		'Move $AGENT, seat
-		Dim crown = getContainedType($WORLD,"crown")
-		If Exists(crown)
-			Move crown,$AGENT
-		Else
-			Call NewKing($AGENT,false)
-		End_If
-		richness=30
-		Call livePopulation($AGENT)
-	End_If
-	If debugtype
-		Call giveMoney($AGENT,2000)
-	End_If
-	$AGENT.lastreporter = ""	
 End_Sub
 
 Sub onTick_local()
@@ -7930,15 +7928,18 @@ EVENT armory.onLooseItem
             Return false
         End_If
 
+Sub openCavePassage()
+	If Not(containsLinkType(uw2start,"passg"))
+		Dim p1 = NewLink(cave7,uw2start,"W",false,"un passaggio","Una apertura verso l'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
+		Dim p2 = NewLink(uw2start,cave7,"E",false,"un passaggio","Una apertura nella roccia",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
+	End_If
+End_Sub
+
 'Local explosives management
 'input: cont=bomb container
 Sub bombExplode_local(cont)
 	If cont=cave7
-		If Not(containsType(cont,"passg",false))
-			Debug "Links from cave 7:" & getLinksFrom(cave7)
-			Dim passg = NewLink(cave7,uw2start,"W",false,"un passaggio","Una apertura verso l'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
-			Dim passg = NewLink(uw2start,cave7,"E",false,"un passaggio","Una apertura nella roccia",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
-		End_If
+		Call openCavePassage()
 	End_If
 	'Area 2
 	Dim houses = getObjectsType(cont,"house")
@@ -8552,13 +8553,8 @@ Sub SaveContext()
 	saveSetting "ctx_kingTicks",kingTicks
 	saveSetting "ctx_guildkills",guildkills
 	saveSetting "ctx_guildavglvl",guildavglvl
-	If SetLen(garumir.accounts) > 0
+	If SetLen(garumir.accounts) >= 0
 		saveSetting "ctx_accounts",garumir.accounts
-	Else
-		If SetLen(garumir.accounts) < 0
-			Debug "Error in current context - Restarting game" + getTime("dd/MM/yyyy HH:mm")
-			Reset
-		End_If
 	End_If
 End_Sub
 
@@ -10644,14 +10640,7 @@ End_SUB
 ' =============================================================================
 
 EVENT uw2start.onReceive()
-	If Not(containsType(uw2start,"passg",false))
-		Dim passg = NewLink(cave7,uw2start,"W",false,"un passaggio","Una apertura verso l'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
-		Dim passg = NewLink(uw2start,cave7,"E",false,"un passaggio","Una apertura nella roccia",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
-	End_If
-	If Not(Exists(passg))
-		Debug "Should create passg"
-		Print "Should create passg"
-	End_If
+	Call openCavePassage()
 End_EVENT
 
 EVENT rookie.onLook
