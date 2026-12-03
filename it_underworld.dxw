@@ -2740,10 +2740,9 @@ End_Sub
 
 
 Function doBite(attacker,victim)
-	If ExistScript("doBite_Local")
-		If doBite_Local(attacker,victim) 'Already Managed?
-			Return false 'Exit
-		End_If
+	If attacker.type=16 And victim = asia
+		Display "Devo ucciderla, è il mio destino."
+		Return false
 	End_If
 	If Not(victim.type>0) Or victim.invul Or victim.type=3
 		Display "Non posso..."
@@ -9570,14 +9569,6 @@ Function doUse_Local(person,item)
 		Else
 			Display "Che me ne faccio di questa roba, mica so leggere. Rotfl!"
 		End_If
-	End_If
-	Return false
-End_Function
-
-Function doBite_Local(attacker,victim)
-	If attacker.type=16 And victim = asia
-		Display "Devo ucciderla, è il mio destino."
-		Return true 'Managed
 	End_If
 	Return false
 End_Function
