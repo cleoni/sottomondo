@@ -1,6 +1,6 @@
 WORLD
 	NAME    	Sottomondo
-	VERSION    	12.0.2
+	VERSION    	12.1
 	' Testato su DimensioneY
 	'AUTHOR    	Cristiano Leoni, LFicarra, Krisaore
 	'
@@ -3685,6 +3685,28 @@ Sub common_onStart()
 	tourntypes = NewSet("t0=Gioco normale,t1=Umani contro Mostri,t2=La gilda assassina,t3=la Guerra delle gilde,t4=Trofeo delle gilde,t5=Torneo NewComers,t6=Tutti Contro Tutti,t7=Competizione Permanente")
 	tournpages = NewSet("t1=?page_id!202,t2=?page_id!13,t3=?page_id!13,?page_id!129,t5=?page_id!163,t6=?page_id!289,t7=?page_id!512")
 	arrShopkeepers = NewArray() ' To be overridden in local area
+	' Area2
+	rookie.todo = NewSet()
+	rookie.requests = NewSet()
+	rookie.choices = NewSet("s1=Costruire una CAPANNA,s2=Costruire una CASA,s3=Costruire un FORTINO,x_1rep=Riparare QG della tua gilda")
+	rookie.costs = NewSet("s1=500,s2=1000,s3=2000,x_1rep=100")
+	rookie.houseimages = NewSet("s1=uw2/hut.gif|246|160,s2=uw2/house.gif|189|170,s3=uw2/fort.gif|237|170")
+	rookie.house_places = NewSet("path2,grassf,grassfm,bof3,bof2,forest1,foggyp,canyonplains,lunar4,riverplains,rockborder,forestborder,bof4,lunarb")
+	ronald.todo = NewSet()
+	ronald.choices = NewSet("s1=curare una infezione,s2=cambiare il vostro aspetto,s3=ripristinare la vostra arma personale,s4=scrivere un messaggio")
+	ronald.costs = NewSet("s1=200,s2=500,s3=10,s4=10")
+	arrShopkeepers = NewArray("kovalsky")
+	Call LoadContext() ' Reads game saved status from disk
+	If debugtype Or mode=2
+		Debug "Should create passg - check out bombexplode_local"
+	End_If
+	If tournament=2
+		Dim month = Int(getTime("MM"))
+		Dim knife = NewItem(hellfire,"pugnale insaguinato","E' un pugnale insaguinato, quello con cui è stata uccisa la principessa!!",NewImage("uw2/knife2.gif",64,64),"type=weapon.knife,pickable,Potenza=1,Valore=0,sound=sword1.wav,icon=uw2/knife.gif,showmode=2")
+		If month >= 5 ' Game phase
+			Move knife,RndSet(setUw2)
+		End_If
+	End_If	
 End_Sub
 
 ' Common load context code
@@ -3965,7 +3987,6 @@ EVENT doSpecialOp(cmd,input)
 				Print "<a href=" & gameInfo("site")+"/gioca/" & " target=_top>CLICCA QUI PER COMPLETARE IL RIAVVIO</a>"
 				saveSetting "ctx_mode",null
 				saveSetting "ctx_kingTicks",null
-				Call BroadcastOtherWorlds("reset","")
 				Reset
 			Else
 				Display "Possibile solo in fase 2"
@@ -3977,7 +3998,6 @@ EVENT doSpecialOp(cmd,input)
 	If cmd = "restart"
 		If input("txtBox") = "RESET"
 			Print "<a href=" & gameInfo("site")+"?page_id=17" & " target=_top>CLICCA QUI PER COMPLETARE IL RIAVVIO</a>"
-			Call BroadcastOtherWorlds("reset","")
 			Reset
 		Else
 			Print "Scrivere RESET nella textbox e rifare."
@@ -4437,16 +4457,6 @@ Function cloneItem(item)
 	Return null
 End_Function
 
-' Sends a command message to another area
-Sub SendMessage(area,command,properties)
-	Dim props = "type=msg,cmd="+command
-	If properties <> ""
-		props = props + "," + properties
-	End_If
-	Dim new = NewItem(null,"msg",null,null,props)
-	MoveOutside new,area
-End_Sub
-
 ' Prints current time of day
 Function getTimeOfDay()
 	Dim realsecs = 60*getTime("mm")+getTime("ss")
@@ -4575,19 +4585,7 @@ Function getGuildKillStats(guildowner,sendmsg)
 	End_If
 	txt = "<B>Situazione della gilda</B>: <I>" + guildnames(guildowner) + "</I><br><B>Prodotta il</B>: " + getTime("dd/MM/yyyy HH:mm") + "<BR>" + txt
 	txt = txt + "<P><B>NB.</B>: Questo foglio si autodistruggerà se lasciata cadere a terra."
-	If sendmsg
-		Call SendMessage("Sottomondo","upd_guildkills","guild="+guildowner+",guildkills="+totkills+",guildavglvl="+guildavglvl(guildowner))
-	End_If
 	Return txt
-End_Function
-
-Function SettingStringToSet(setstring)
-If Left(setstring,5) <> "!set!"
-	Return null
-End_If
-setstring = Right(setstring,Len(setstring)-5)
-setstring = Replace(setstring,"*",",")
-Return NewSet(setstring)
 End_Function
 
 'Builds a sorting index for the specified SET
@@ -4656,17 +4654,26 @@ Sub onNewDay()
 	For Each p In getPlayersIn($WORLD)
 		p.toxine = null
 	Next
-	If ExistScript("onNewDay_Local")
-		Call onNewDay_Local()
+	If mode=2
+		Call updateKingdom("FULL")
 	End_If
+	merlin.asked = NewSet()
+	Call MakeGuildIndex()
+	Call saveContext()
+	monstersPopupSet=setCastle
+	'Area 2
+	Dim people = getPlayersIn(foggyp)
+	Dim w
+	If SetLen(people) > 0
+		w = MakeWeapon("xe",RndSet(people))
+		Speak SYS,w.container.container,"Un incantesimo dell'Occhio è stato donato a: " + w.container.name + "!"
+	End_If	
 End_Sub
 
 ' onNewNight
 ' Things to do at each new night
 Sub onNewNight()
-	If ExistScript("onNewNight_Local")
-		Call onNewDay_Local()
-	End_If
+	monstersPopupSet=setAll
 End_Sub
 
 'Attack with bare hands or weapons (all except magicians)
@@ -5490,17 +5497,6 @@ Sub purgeGuild(owner)
 	Next
 End_Sub
 
-EVENT onDbDown
-	Speak SYS,$WORLD,"Persa connessione al database dei profili - Non si potrà salvare per un pò."
-	dbdown = true
-End_EVENT
-
-EVENT onDbUp
-	Speak SYS,$WORLD,"Connessione al database profili ripristinata - Si consiglia di uscire senza salvare, e poi rientrare."
-	dbdown = false
-	gamelocked = false
-End_EVENT
-
 ' Gets info on a person (from profile DB)
 ' Returns a message to be diplayed to the user
 Function getPeopleInfo(personname,extended)
@@ -5560,70 +5556,6 @@ Function SetSortedByName(aset)
 	Return result
 End_Function
 
-' Sends a command/control message to other worlds of the same cluster
-' cmd - command to be sent (string)
-' more - either NULL or more attributes to be sent
-Function BroadcastOtherWorlds(cmd,more)
-	Dim setWorlds = NewArray("Sottomondo,Sottomondo2,Sottomondo3")
-	If uw4up
-		setWorlds(4)="Sottomondo4"
-	End_If
-	' Prepare message
-	Dim attrlist = "type=msg,cmd="+cmd
-	If more <> null
-		attrlist = attrlist + "," + more
-	End_If
-	Dim w
-	For Each w in setWorlds
-		If w <> $WORLD.name
-			Dim new = NewItem(null,"msg",null,null,attrlist)
-			'Debug "Sending to " + w
-			MoveOutside new,w
-		End_If
-		If Exists(new)
-			Kill new
-		End_If
-	Next
-End_Function
-
-' Common handling of inter-area command messages
-' Returns true if message have been handled
-Function HandleCommandMessage_Common(msg)
-	' Handle control/command message
-	If msg.cmd = "guilds_update"
-		guildnames = msg.guildnames
-		guildlogos = msg.guildlogos
-		guildsubscribers = msg.guildsubscribers
-		guildmoney = msg.guildmoney
-		Return true
-	End_If
-	If msg.cmd = "catalog_update"
-		Call buildWcatalog()
-		Call shops_prepare(arrShopkeepers)
-		Return true
-	End_If
-	If msg.cmd = "kill_crown"
-		Dim crown = getContainedType($WORLD,"crown")
-		If crown <> null
-			Kill crown
-		End_If
-		Return true
-	End_If
-	If msg.cmd = "incr_score"
-		Return incrScore(msg.to,msg.incr)
-	End_If
-	If msg.cmd = "upd_prop"
-		Return SaveProperty(msg.to,msg.key,msg.val,false)
-	End_If
-	If msg.cmd = "reset"
-		Reset
-	End_If
-	If msg.cmd = "shout"
-		Speak SYS,$WORLD,msg.txt
-		Return true
-	End_If
-	Return false
-End_Function
 
 Function incrScore(name,incr)
 	Dim person = getPlayer(name)
@@ -5671,11 +5603,6 @@ Sub SaveProperty(nick,property,value,wide)
 		End_If
 		If property = "Score"
 			person.Score = value
-		End_If
-	Else
-		If wide
-			'Search & update other worlds
-			Call BroadcastOtherWorlds("upd_prop","key="+property+",val="+value+",to="+nick)
 		End_If
 	End_If
 End_Sub
@@ -6974,7 +6901,6 @@ Sub CatalogStoreItem(item)
 	If item.description <> null
 		wcatalog_desc(item.type) = item.description
 	End_If
-	Call saveWCatalog()
 	Call buildWCatalog()
 End_Sub
 
@@ -6982,7 +6908,6 @@ Function catalog_del_item(item)
 	SetRemove wcatalog,item
 	SetRemove wcatalog_names,item
 	SetRemove wcatalog_desc,item
-	Return saveWCatalog()
 	Call buildWCatalog()
 End_Function
 
@@ -7205,10 +7130,6 @@ Function SanityCheck(item)
 	Return true
 End_Function
 
-Function FormatTimestamp(ts)
-	Return Mid(ts,7,2) & "/" & Mid(ts,5,2) & "/" & Left(ts,4) & " " & Mid(ts,9,2)&":"&Mid(ts,11,2)
-End_Function
-
 ' Displays a progress bar for showing damage
 Function barDamage(H,inc)
 	Dim b
@@ -7259,19 +7180,6 @@ Function myDamage(hits)
 		Next
 	End_If
 	Return "<b>"&orighits&"</b> <font color=red>"&b&"</font>"
-End_Function
-
-Function findNextVisibleItem(keys,pos,increment)
-	pos = pos + increment
-	If pos>=1 And Pos <= SetLen(keys)
-		Dim item = keys(pos)
-		If Not(getCatalogItemInfo(item,"hide"))
-			Return item
-		Else
-			Return findNextVisibleItem(keys,pos,increment)
-		End_If
-	End_If
-	Return null
 End_Function
 
 Sub checkCombo(person)
@@ -7518,6 +7426,9 @@ Sub config()
 	maxTicks=4800	'Ticks to the evil crusade victory
 	monstersPopupSet=setCastle	'Set of rooms where monsters will pop up
 	escapeSet=setCastle		'Set of rooms where monsters can escape
+	'Area 2 - to be added
+	'monstersPopupSet=setUw2	'Set of rooms where monsters will pop up
+	'escapeSet=setUw2	'Set of rooms where monsters can escape
 	lake.effect = NewImage("mist.gif",400,200) ' New! Animated effect for lake
 	scoretype=10	'Type of scoring method
 	baseprofiles = NewSet("s1=15,e1=10,s2=8,e2=15,s4=15,e4=15,s10=17,e10=8,s16=17,e16=8,s12=17,e12=8,s14=17,e14=8,s19=17,e19=8,s11=17,e11=8")
@@ -7597,6 +7508,10 @@ Sub onNew_local()
 		richness=30
 		Call livePopulation($AGENT)
 	End_If
+	If debugtype
+		Call giveMoney($AGENT,2000)
+	End_If
+	$AGENT.lastreporter = ""	
 End_Sub
 
 Sub onTick_local()
@@ -8018,28 +7933,37 @@ EVENT armory.onLooseItem
 'Local explosives management
 'input: cont=bomb container
 Sub bombExplode_local(cont)
-	If cont=cave7 And Not(containsType(cont,"passg",false))
-		Dim passg = NewLink(cave7,uw2start,"W",true,"un passaggio","Una uscita all'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
-		Dim passg2 = NewLink(uw2start,cave7,"un passaggio","Una foro entra nella roccia",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
-	End_If
-End_Sub
-
-EVENT pre1.onReceiveItem
-	If $TARGET.type <> "msg"
-		'Unknown object, make it visible
-		Move $TARGET,start
-		Return
-	End_If
-	'Debug "Got command message. cmd=" + $TARGET.cmd
-	If HandleCommandMessage_Common($TARGET) = false
-		' Handle control/command message
-		If $TARGET.cmd = "upd_guildkills"
-			guildkills($TARGET.guild) = $TARGET.guildkills
-			guildavglvl($TARGET.guild) = $TARGET.guildavglvl
+	If cont=cave7
+		If Not(containsType(cont,"passg",false))
+			Display "Links from cave 7:" & getLinksFrom(cave7)
+			Dim passg = NewLink(cave7,uw2start,"W",false,"un passaggio","Una apertura verso l'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
+			Dim passg2 = NewLink(uw2start,cave7,"un passaggio","W",false,"Una apertura nella roccia",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
 		End_If
 	End_If
-	Kill $TARGET
-End_EVENT
+	'Area 2
+	Dim houses = getObjectsType(cont,"house")
+	If SetLen(houses) > 0 And tournament <> 2
+		Dim h = houses(1)
+		Dim buildingname = h.name
+		Dim txt = buildingname + " è stato attaccato!"
+		Journal "Il "&txt,gameInfo("site"),txt&"\nSi trova nella zona chiamata: <strong>"&cont.name&"\n"&"</strong> ed è "&Replace(rookie.choices(buildingtypes(buildingname)),"Costruire ",""),"news*disastri*gilda:"&guildnames(buildingguilds(buildingname))
+		h.Resist = h.Resist-1
+		If h.Resist < 1
+			DropItems h
+			Kill h
+			Dim logos = getObjectsType(cont,"logo")
+			If SetLen(logos) > 0
+				Kill logos(1)
+			End_If
+			SetRemove buildingtypes, buildingname
+			SetRemove buildingplaces, buildingname
+			SetRemove buildingguilds, buildingname
+			saveSetting "ctx_buildingtypes",buildingtypes
+			saveSetting "ctx_buildingplaces",buildingplaces
+			saveSetting "ctx_buildingguilds",buildingguilds
+		End_If
+	End_If
+End_Sub
 
 Sub diePrincess()
 	If mode<>1 ' Suppress if phase 1 completed
@@ -8374,7 +8298,7 @@ Sub updateKingdom(full_mode)
 
 		If king.married <> null
 			If incrScore(king.married,incr) = false ' Try other areas
-				Call BroadcastOtherWorlds("incr_score","incr="+incr+",to="+king.married)
+				Debug ("incr_score: incr="+incr+",to="+king.married)
 			End_If
 			If ProfileExists(king.married)
 				Dim wifescore = Int(LookupProfileDB(king.married,"score_added"))
@@ -8515,7 +8439,6 @@ Sub NewKing(person,force)
 		If crown <> null
 			Kill crown
 		End_If
-		Call BroadcastOtherWorlds("kill_crown",null)
 		' make new crown
 		Dim crown = NewItem(person,"corona","Chi possiede questa corona può governare il Regno.",NewImage("crown.gif",40,40),"type=crown,pickable,showmode=2,icon=crown.gif")
 		AttachEvent crown,"whenPicked","crown_whenPicked"
@@ -8660,6 +8583,17 @@ Sub LoadContext_Local()
 	Call LoadJukebox()
 	
 	'Journal "Riavvio",gameInfo("site"),"Il gioco è stato riavviato."+Chr(13)+"Potete collegarvi nuovamente.","news"
+	'Area 2
+	buildingtypes = getSetting("ctx_buildingtypes","!set!")
+	buildingplaces = getSetting("ctx_buildingplaces","!set!")
+	buildingguilds = getSetting("ctx_buildingguilds","!set!")
+	Dim buildingname
+	For Each buildingname In SetKeys(buildingtypes)
+		'Debug "Rebuilding " + buildingname
+		Call buildBuilding(buildingtypes(buildingname),buildingplaces(buildingname),buildingname,buildingguilds(buildingname))
+	Next
+	mode = getSetting("ctx_mode",mode)
+	
 End_Sub
 
 Sub onKillRobot_local(loser,winner)
@@ -9388,22 +9322,6 @@ Sub getBranch(plant,person)
 	End_If
 End_Sub
 
-' At each new game day...
-Sub onNewDay_Local()
-	If mode=2
-		Call updateKingdom("FULL")
-	End_If
-	merlin.asked = NewSet()
-	Call MakeGuildIndex()
-	Call saveContext()
-	monstersPopupSet=setCastle
-End_Sub
-
-' At each new game night...
-Sub onNewNight_Local()
-	monstersPopupSet=setAll
-End_Sub
-
 ' Builds guildindex for sorting, by removing non-existent
 ' guilds, adding guilds with no kills
 Sub MakeGuildIndex()
@@ -9630,23 +9548,6 @@ Function incTimeStamp(ts1,ts2)
 	Return "" + y + LeadingZero(m,"00") + LeadingZero(d,"00") + LeadingZero(h,"00") + LeadingZero(min,"00")
 End_Function
 
-' Returns dividend MOD divisor
-' will always be: 0 < result < divisor
-' eg. 8 mod 7 = 1
-' 15 mod 7 = 1
-Function Mod(dividend,divisor)
-	If dividend < divisor
-		Return dividend
-	End_If
-	divisor = Int(divisor)
-	Dim x = Int(dividend / divisor)
-	If x > 1
-		Return Mod(dividend-divisor,divisor)
-	Else
-		Return Int(dividend) - divisor * x
-	End_If
-End_Function
-
 'Returns a comment on the specified result
 Function WarComment(data,owner1,owner2,itsover)
 	Dim var1 = guildmutualkills(owner1+"*"+owner2)-data("kills12")
@@ -9772,6 +9673,16 @@ EVENT doCommand_Local(input)
 			Print "<font color=yellow>Leggi tutto e metti la crocetta in fondo per confermare che hai letto...</font>"
 		End_If
 	End_If
+	'Area 2
+	cmd = input("ronaldops")
+	If (cmd <> null)
+		Call ronald_doCommand(cmd)
+	End_If
+	cmd = input("rookieops")
+	If (cmd <> null)
+		Call rookie_doCommand(cmd)
+	End_If
+	
 	Return False
 END_EVENT
 
@@ -10732,137 +10643,12 @@ End_SUB
 ' MERGED FROM it_underworld2.dxw
 ' =============================================================================
 
-EVENT onStart_uw2
-	Call common_onStart()
-	Call config_uw2()
-	rookie.todo = NewSet()
-	rookie.requests = NewSet()
-	rookie.choices = NewSet("s1=Costruire una CAPANNA,s2=Costruire una CASA,s3=Costruire un FORTINO,x_1rep=Riparare QG della tua gilda")
-	rookie.costs = NewSet("s1=500,s2=1000,s3=2000,x_1rep=100")
-	rookie.houseimages = NewSet("s1=uw2/hut.gif|246|160,s2=uw2/house.gif|189|170,s3=uw2/fort.gif|237|170")
-	rookie.house_places = NewSet("path2,grassf,grassfm,bof3,bof2,forest1,foggyp,canyonplains,lunar4,riverplains,rockborder,forestborder,bof4,lunarb")
-	ronald.todo = NewSet()
-	ronald.choices = NewSet("s1=curare una infezione,s2=cambiare il vostro aspetto,s3=ripristinare la vostra arma personale,s4=scrivere un messaggio")
-	ronald.costs = NewSet("s1=200,s2=500,s3=10,s4=10")
-	arrShopkeepers = NewArray("kovalsky")
-	Call LoadContext() ' Reads game saved status from disk
-	If debugtype Or mode=2
-		passg = NewItem(uw2start,"un passaggio","Una uscita all'esterno",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
-	End_If
-	If tournament=2
-		Dim month = Int(getTime("MM"))
-		Dim knife = NewItem(hellfire,"pugnale insaguinato","E' un pugnale insaguinato, quello con cui è stata uccisa la principessa!!",NewImage("uw2/knife2.gif",64,64),"type=weapon.knife,pickable,Potenza=1,Valore=0,sound=sword1.wav,icon=uw2/knife.gif,showmode=2")
-		If month >= 5 ' Game phase
-			Move knife,RndSet(setUw2)
-		End_If
-	End_If
-END_EVENT
-
-'
-' Game configuration parameters (uw2)
-'
-Sub config_uw2()
-	debugtype=0 		'1=debug mode ON
-	monstersPopupSet=setUw2	'Set of rooms where monsters will pop up
-	escapeSet=setUw2	'Set of rooms where monsters can escape
-End_Sub
-
-Sub onNew_local_uw2()
-	If debugtype
-		Call giveMoney($AGENT,2000)
-	End_If
-	$AGENT.lastreporter = ""
-End_Sub
-
-Sub onNewDay_local_uw2()
-	Dim people = getPlayersIn(foggyp)
-	Dim w
-	If SetLen(people) > 0
-		w = MakeWeapon("xe",RndSet(people))
-		Speak SYS,w.container.container,"Un incantesimo dell'Occhio è stato donato a: " + w.container.name + "!"
-	End_If	
-	' Auto-restore headquarters...
-	' Update headquarters' capacity...
-End_Sub
-
-Sub LoadContext_Local_uw2()
-	buildingtypes = getSetting("ctx_buildingtypes","!set!")
-	buildingplaces = getSetting("ctx_buildingplaces","!set!")
-	buildingguilds = getSetting("ctx_buildingguilds","!set!")
-	Dim buildingname
-	For Each buildingname In SetKeys(buildingtypes)
-		'Debug "Rebuilding " + buildingname
-		Call buildBuilding(buildingtypes(buildingname),buildingplaces(buildingname),buildingname,buildingguilds(buildingname))
-	Next
-	mode = getSetting("ctx_mode",mode)
-End_Sub
-
-EVENT onExit_uw2
-	If $TARGET=toA1
-		' User is exiting to Main Area
-		MoveOutside $AGENT,"Sottomondo"
-		Return False
-	End_If
-END_EVENT
-
-EVENT entrance_onReceive_uw2
-	If $TARGET.fromarea <> ""
-	' Teleport comers from other areas to correct places
-		If Not(Exists(passg))
-			passg = NewItem(uw2start,"un passaggio","Una uscita all'esterno",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
-			AttachEvent passg,"onLook","transfer1"
-		End_If
-		$TARGET.fromarea = ""
-		Move $TARGET,uw2start
-		$TARGET.facing = "S"
-	End_If
-	If debugtype=1
-		' Debug mode - accept direct access
-		Move $TARGET,uw2start
+EVENT uw2start.onReceive()
+	If Not(Exists(passg))
+		Debug "Should create passg"
+		Print "Should create passg"
 	End_If
 End_EVENT
-
-EVENT entrance_onReceiveItem_uw2
-	If $TARGET.type <> "msg"
-		'Unknown object, make it visible
-		Move $TARGET,uw2start
-		Return
-	End_If
-	Call HandleCommandMessage_Common($TARGET)
-	Kill $TARGET
-End_EVENT
-
-'Local explosives management
-'input: cont=bomb container
-Sub bombExplode_local_uw2(cont)
-	Dim houses = getObjectsType(cont,"house")
-	If SetLen(houses) > 0 And tournament <> 2
-		Dim h = houses(1)
-		Dim buildingname = h.name
-		Dim txt = buildingname + " è stato attaccato!"
-		Journal "Il "&txt,gameInfo("site"),txt&"\nSi trova nella zona chiamata: <strong>"&cont.name&"\n"&"</strong> ed è "&Replace(rookie.choices(buildingtypes(buildingname)),"Costruire ",""),"news*disastri*gilda:"&guildnames(buildingguilds(buildingname))
-		Call BroadcastOtherWorlds("shout","txt="+txt)
-		h.Resist = h.Resist-1
-		If h.Resist < 1
-			DropItems h
-			Kill h
-			Dim logos = getObjectsType(cont,"logo")
-			If SetLen(logos) > 0
-				Kill logos(1)
-			End_If
-			SetRemove buildingtypes, buildingname
-			SetRemove buildingplaces, buildingname
-			SetRemove buildingguilds, buildingname
-			saveSetting "ctx_buildingtypes",buildingtypes
-			saveSetting "ctx_buildingplaces",buildingplaces
-			saveSetting "ctx_buildingguilds",buildingguilds
-		End_If
-	End_If
-End_Sub
-
-Sub popMonster_Local_uw2(new)
-	Dim dummy
-End_Sub
 
 EVENT rookie.onLook
 	Print PanelHtml("prookie")
@@ -10950,16 +10736,6 @@ Sub rookie_doCommand(cmd)
 	End_If		
 	Return true
 End_Sub
-
-EVENT doCommand_Local_uw2(input)
-	Dim cmd = input("ronaldops")
-	If (cmd <> null)
-		Call ronald_doCommand(cmd)
-	Else
-		cmd = input("rookieops")
-		Call rookie_doCommand(cmd)
-	End_If
-END_EVENT
 
 EVENT ronald.onHear()
 	If ronald.todo($AGENT.name) = "avatar"
