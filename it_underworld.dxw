@@ -7935,9 +7935,9 @@ EVENT armory.onLooseItem
 Sub bombExplode_local(cont)
 	If cont=cave7
 		If Not(containsType(cont,"passg",false))
-			Display "Links from cave 7:" & getLinksFrom(cave7)
+			Debug "Links from cave 7:" & getLinksFrom(cave7)
 			Dim passg = NewLink(cave7,uw2start,"W",false,"un passaggio","Una apertura verso l'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
-			Dim passg2 = NewLink(uw2start,cave7,"un passaggio","W",false,"Una apertura nella roccia",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
+			Dim passg = NewLink(uw2start,cave7,"E",false,"un passaggio","Una apertura nella roccia",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
 		End_If
 	End_If
 	'Area 2
@@ -10644,6 +10644,10 @@ End_SUB
 ' =============================================================================
 
 EVENT uw2start.onReceive()
+	If Not(containsType(uw2start,"passg",false))
+		Dim passg = NewLink(cave7,uw2start,"W",false,"un passaggio","Una apertura verso l'esterno",NewImage("crack1.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable")
+		Dim passg = NewLink(uw2start,cave7,"E",false,"un passaggio","Una apertura nella roccia",NewImage("uw2/crack2.gif",46,64),"type=passg,pickable=0,showmode=1,showx=0,showy=150,hideable,showFor=uw2/mroad.png")
+	End_If
 	If Not(Exists(passg))
 		Debug "Should create passg"
 		Print "Should create passg"
