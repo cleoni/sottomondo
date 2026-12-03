@@ -2188,8 +2188,13 @@ EVENT onReceive
 		End_If
 	Next
 
-	If ExistScript("onReceive_Local")
-		Call onReceive_Local()
+	If asia <> null
+		If $TARGET.hooked <> asia
+			Return
+		End_If
+		If asia.inlovewith = $TARGET.name
+			Move asia, $OWNER
+		End_If
 	End_If
 End_EVENT
 
@@ -3681,13 +3686,11 @@ End_Event
 
 EVENT doMasterPanel
 	' Creates dynamic room for special op
-	Dim battleroomid = $AGENT.id + "_myroom"
-	If $AGENT.container.id = battleroomid
+	If $AGENT.container.name = "Pannello Master"
 		Print "Clicca RETURN"
 		Return
 	End_If
-	NewRoom battleroomid
-	battleroomid.name = "Pannello Master"
+	Dim battleroomid = NewRoom("Pannello Master")
 	battleroomid.image("N") = NewImage("uw2_clouds.jpg",400,230)
 	$AGENT.comingfrom = $AGENT.container
 	SetPanel battleroomid, "pmasterspecial"
@@ -6997,7 +7000,7 @@ Sub FixArrays(person)
 	If Not(IsPlayer(person))
 		Return
 	End_If
-	Debug "FixArrays per: " & person
+	Debug "FixArrays for: " & person
 	Dim arr2 = person.helmets
 	Dim x
 	For Each x In arr2
@@ -7005,15 +7008,15 @@ Sub FixArrays(person)
 			Dim rep=wreplace(x)
 			If (rep<>"") 
 				If InCatalog(rep)
-					Debug "Persona " & person & ": Sost " & x & " con " & rep
-					Debug "prima " & person.helmets
+					Debug "Person " & person & ": Replace " & x & " with " & rep
+					Debug "before " & person.helmets
 					person.helmets(SetIndexOf(person.helmets,x))=rep
-					Debug "dopo " & person.helmets
+					Debug "after " & person.helmets
 				Else
-					Debug "Persona " & person & ": Non si mappa " & x & " in " & rep
+					Debug "Person " & person & ": Not mapping " & x & " in " & rep
 				End_If
 			Else
-				Debug "Persona " & person & ": Non si mappa " & x & " niente sost "
+				Debug "Person " & person & ": Not mapping " & x & " no replacements "
 			End_If
 		End_If
 	Next	
@@ -7024,15 +7027,15 @@ Sub FixArrays(person)
 			Dim rep=wreplace(x)
 			If (rep<>"") 
 				If InCatalog(rep)
-					Debug "Persona " & person & ": Sost " & x & " con " & rep
-					Debug "prima " & person.shields
+					Debug "Person " & person & ": Replace " & x & " with " & rep
+					Debug "before " & person.shields
 					person.shields(SetIndexOf(person.shields,x))=rep
-					Debug "dopo " & person.shields
+					Debug "after " & person.shields
 				Else
-					Debug "Persona " & person & ": Non si mappa " & x & " in " & rep
+					Debug "Person " & person & ": Not mapping " & x & " in " & rep
 				End_If
 			Else
-				Debug "Persona " & person & ": Non si mappa " & x & " niente sost "
+				Debug "Person " & person & ": Not mapping " & x & " no replacements "
 			End_If
 		End_If
 	Next	
@@ -7043,15 +7046,15 @@ Sub FixArrays(person)
 			Dim rep=wreplace(x)
 			If (rep<>"") 
 				If InCatalog(rep)
-					Debug "Persona " & person & ": Sost " & x & " con " & rep
-					Debug "prima " & person.armours
+					Debug "Person " & person & ": Replace " & x & " withn " & rep
+					Debug "before " & person.armours
 					person.armours(SetIndexOf(person.armours,x))=rep
-					Debug "dopo " & person.armours
+					Debug "after " & person.armours
 				Else
-					Debug "Persona " & person & ": Non si mappa " & x & " in " & rep
+					Debug "Person " & person & ": Not mapping " & x & " in " & rep
 				End_If
 			Else
-				Debug "Persona " & person & ": Non si mappa " & x & " niente sost "
+				Debug "Person " & person & ": Not mapping " & x & " no replacements "
 			End_If
 		End_If
 	Next		
@@ -7062,15 +7065,15 @@ Sub FixArrays(person)
 			Dim rep=wreplace(x)
 			If (rep<>"") 
 				If InCatalog(rep)
-					Debug "Persona " & person & ": Sost " & x & " con " & rep
+					Debug "Person " & person & ": Replace " & x & " with " & rep
 					Debug "prima " & person.weapons
 					person.weapons(SetIndexOf(person.weapons,x))=rep
 					Debug "dopo " & person.weapons
 				Else
-					Debug "Persona " & person & ": Non si mappa " & x & " in " & rep
+					Debug "Person " & person & ": Not mapping " & x & " in " & rep
 				End_If
 			Else
-				Debug "Persona " & person & ": Non si mappa " & x & " niente sost "
+				Debug "Persona " & person & ": Not mapping " & x & " no replacements "
 			End_If
 		End_If
 	Next
@@ -7364,8 +7367,15 @@ Function popMonster(power,setRooms)
 
 	Call FixArrays(new)
 
-	If ExistScript("popMonster_Local")
-		Call popMonster_Local(new)
+	If mode=1
+		' Appearence of Bronze Key
+		If mkilled >= (targkilled * 0.20) And key5.container=null
+			Move key5, new
+		End_If
+		' Appearence of Copper Key
+		If mkilled >= (targkilled * 0.60) And key1.container=null
+			Move key1, new
+		End_If
 	End_If
 
 	Return new	
@@ -8022,17 +8032,6 @@ Sub Living_local(person)
 		End_If
 	End_If
 End_Sub
-
-EVENT onReceive_Local
-If asia <> null
-	If $TARGET.hooked <> asia
-		Return
-	End_If
-	If asia.inlovewith = $TARGET.name
-		Move asia, $OWNER
-	End_If
-End_If
-End_EVENT
 
 EVENT bscell.onReceiveItem
 	If $TARGET.type = "sand" And $OWNER=bscell And SetLen(getItemsIn(pot))=0
@@ -9221,19 +9220,6 @@ Function GuildUndelegate(guildowner,personname)
 	End_If
 	Return False
 End_Function
-
-Sub popMonster_Local(new)
-	If mode=1
-		' Appearence of Bronze Key
-		If mkilled >= (targkilled * 0.20) And key5.container=null
-			Move key5, new
-		End_If
-		' Appearence of Copper Key
-		If mkilled >= (targkilled * 0.60) And key1.container=null
-			Move key1, new
-		End_If
-	End_If
-End_Sub
 
 Sub ClearGuildRequests(persname)
 	Dim tmp
