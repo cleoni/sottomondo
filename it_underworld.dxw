@@ -1,7 +1,7 @@
 WORLD
 	NAME    	Sottomondo
-	VERSION    	12.2
-	' Testato su DimensioneY
+	VERSION    	12.3
+	' Testato su DimensioneY 1.1, DimensioneX 7
 	'AUTHOR    	Cristiano Leoni, LFicarra, Krisaore
 	'
 	SITE    	https://www.sottomondo.org/
@@ -226,9 +226,9 @@ PANEL default
 		ICON	pansave.gif
 	BUTTON logout
 		ICON	panlogout.gif
-'	LABEL "<br/><br/><a TITLE='Classifica giocatori - Sei tra i migliori? Scoprilo!' TARGET=_blank HREF='https://www.sottomondo.org/classifiche/' style='text-decoration:none;font-size:0.8em'><IMG ALT=Classifiche SRC=https://www.sottomondo.org/uwpics/crown.gif WIDTH=16 HEIGHT=16 BORDER=0> Classifiche</A>"
-	LABEL "<br/><br/><a TITLE='Ricevi notifiche quando giocatori si collegano' TARGET=_blank HREF='https://t.me/SottomondoMMORPG' style='text-decoration:none;font-size:0.8em'><IMG ALIGN=MIDDLE src='https://www.sottomondo.org/uwpics/icotelegram.png' WIDTH=16 HEIGHT=16 BORDER=0> Telegram</a>"
-'	LABEL " <a TITLE='Eventi di gioco' TARGET=_blank HREF='https://www.sottomondo.org/eventi/' style='text-decoration:none;font-size:0.8em'><IMG ALIGN=MIDDLE src='https://www.sottomondo.org/uwpics/paninfo.gif' WIDTH=16 HEIGHT=16 BORDER=0> Eventi</a>"
+	LABEL "<br/><br/><a TITLE='Classifica giocatori - Sei tra i migliori? Scoprilo!' TARGET=_blank HREF='https://www.sottomondo.org/classifiche/' style='text-decoration:none;font-size:0.8em'><IMG ALT=Classifiche SRC=https://www.sottomondo.org/uwpics/crown.gif WIDTH=16 HEIGHT=16 BORDER=0> Classifiche</A>"
+	LABEL "<a TITLE='Ricevi notifiche quando giocatori si collegano' TARGET=_blank HREF='https://t.me/SottomondoMMORPG' style='text-decoration:none;font-size:0.8em'><IMG ALIGN=MIDDLE src='https://www.sottomondo.org/uwpics/icotelegram.png' WIDTH=16 HEIGHT=16 BORDER=0> Telegram</a>"
+	LABEL " <a TITLE='Eventi di gioco' TARGET=_blank HREF='https://www.sottomondo.org/eventi/' style='text-decoration:none;font-size:0.8em'><IMG ALIGN=MIDDLE src='https://www.sottomondo.org/uwpics/paninfo.gif' WIDTH=16 HEIGHT=16 BORDER=0> Eventi</a>"
 
 PANEL penterexit VERSION OF default
 	CR
@@ -2454,7 +2454,6 @@ Sub doRndMusic()
 			'Speak SYS,$WORLD,"Playlist is now: " + playlist
 			'Speak SYS,$WORLD,"playing now " + track + " " + length
 			Call doMusic(track,length)
-			Speak SYS,$WORLD,"Playlist is now: " + playlist
 		End_If
 
 	End_If
@@ -3483,10 +3482,10 @@ Sub checkBomb(activeBomb)
 					Call bombExplode(x,cont,activator)
 				End_If
 			Next
+		Else
+			Debug "WARNING: activeBomb not null but does not exist"
+			activeBomb = null
 		End_If
-	End_If
-	If Not(Exists(activebomb))
-		activeBomb = null
 	End_If
 End_Sub
 
@@ -3627,6 +3626,23 @@ Function doUse(person,item)
 			Display "Le parole sono illeggibili. E' stato usato troppe volte."
 		End_If
 	End_If
+	If item.type = "book2" And mode=1
+		If person.type < 10
+			If asia.container = person.container And person.gender = "M"
+				Display "- Bé, ecco la mia poesia per te principessa (leggo dal libro)... <BR>...ehm....<BR>...Nelle Braccia dell'Amore,<BR>Il Paradiso dista solo un Batticuore...<BR>Sarò la tua Luce nel Buio,<BR>Il tuo Riparo dalla Pioggia..."
+					asia.status = 2
+					asia.image = "asiabride.gif"
+					person.hooked = asia
+					asia.inlovewith = person.name
+					Speak asia,person,"Ooooohhhhhh.... che uomo romantico.... andiamo a coronare il nostro sogno d'amore!"
+			Else
+				Display "Hmmm... un sacco di testi romantici."
+			End_If
+			Return true
+		Else
+			Display "Che me ne faccio di questa roba, mica so leggere. Rotfl!"
+		End_If
+	End_If	
 	' Is it an acquirable object?
 	If IsAcquirable(item)
 		If Not(SanityCheck(item))
@@ -3638,9 +3654,6 @@ Function doUse(person,item)
 			Kill item
 			Return true
 		End_If
-	End_If
-	If ExistScript("doUse_Local")
-		Return doUse_Local(person,item)
 	End_If
 	Return false
 End_Function
@@ -5942,8 +5955,44 @@ EVENT doCommand()
 	If (cmd <> null)
 		Return doSpecialOp(cmd,input)
 	End_If
-	If ExistScript("doCommand_Local")
-		Return doCommand_Local(input)
+	Dim cmd = input("guildop")
+	If (cmd <> null)
+		$AGENT.__lastcmd = cmd
+		Return doGuildOperation(input)
+	End_If
+	Dim cmd = input("trackselector")
+	If (cmd <> null)
+		Return jukebox_play(cmd)
+	End_If
+	Dim cmd = input("partnerselector")
+	If (cmd <> null)
+		Return start_marriage(cmd)
+	End_If
+	Dim cmd = input("warop")
+	If (cmd <> null)
+		Return doWarOperation(input)
+	End_If
+	Dim cmd = input("drinkselector")
+	If (cmd <> null)
+		Return doBuyDrink(input)
+	End_If
+	If input("privacyform")
+		Dim cmd = input("accept")
+		If cmd = 1
+			$AGENT.privacyok = $AGENT.remoteAddr
+			$AGENT.created = getTime("yyyyMMddHHmm")
+		Else
+			Print "<font color=yellow>Leggi tutto e metti la crocetta in fondo per confermare che hai letto...</font>"
+		End_If
+	End_If
+	'Area 2
+	Dim cmd = input("ronaldops")
+	If (cmd <> null)
+		Call ronald_doCommand(cmd)
+	End_If
+	Dim cmd = input("rookieops")
+	If (cmd <> null)
+		Call rookie_doCommand(cmd)
 	End_If
 
 	Return False
@@ -9552,27 +9601,6 @@ Function WarComment(data,owner1,owner2,itsover)
 	Return txt
 End_Function
 
-Function doUse_Local(person,item)
-	If item.type = "book2" And mode=1
-		If person.type < 10
-			If asia.container = person.container And person.gender = "M"
-				Display "- Bé, ecco la mia poesia per te principessa (leggo dal libro)... <BR>...ehm....<BR>...Nelle Braccia dell'Amore,<BR>Il Paradiso dista solo un Batticuore...<BR>Sarò la tua Luce nel Buio,<BR>Il tuo Riparo dalla Pioggia..."
-					asia.status = 2
-					asia.image = "asiabride.gif"
-					person.hooked = asia
-					asia.inlovewith = person.name
-					Speak asia,person,"Ooooohhhhhh.... che uomo romantico.... andiamo a coronare il nostro sogno d'amore!"
-			Else
-				Display "Hmmm... un sacco di testi romantici."
-			End_If
-			Return true
-		Else
-			Display "Che me ne faccio di questa roba, mica so leggere. Rotfl!"
-		End_If
-	End_If
-	Return false
-End_Function
-
 Function onAboutDie(person)
 	If person.type = 7 Or person.type = 18
 		population = population-1
@@ -9611,53 +9639,6 @@ EVENT jukebox.onLook()
 	End_If
 	$AGENT.__clearfocus = true
 End_EVENT
-
-' doCommand
-' multi-purpose event, catches command from
-' context-sensitive menus and triggers an action
-EVENT doCommand_Local(input)
-	cmd = input("guildop")
-	If (cmd <> null)
-		$AGENT.__lastcmd = cmd
-		Return doGuildOperation(input)
-	End_If
-	Dim cmd = input("trackselector")
-	If (cmd <> null)
-		Return jukebox_play(cmd)
-	End_If
-	cmd = input("partnerselector")
-	If (cmd <> null)
-		Return start_marriage(cmd)
-	End_If
-	cmd = input("warop")
-	If (cmd <> null)
-		Return doWarOperation(input)
-	End_If
-	cmd = input("drinkselector")
-	If (cmd <> null)
-		Return doBuyDrink(input)
-	End_If
-	If input("privacyform")
-		cmd = input("accept")
-		If cmd = 1
-			$AGENT.privacyok = $AGENT.remoteAddr
-			$AGENT.created = getTime("yyyyMMddHHmm")
-		Else
-			Print "<font color=yellow>Leggi tutto e metti la crocetta in fondo per confermare che hai letto...</font>"
-		End_If
-	End_If
-	'Area 2
-	cmd = input("ronaldops")
-	If (cmd <> null)
-		Call ronald_doCommand(cmd)
-	End_If
-	cmd = input("rookieops")
-	If (cmd <> null)
-		Call rookie_doCommand(cmd)
-	End_If
-	
-	Return False
-END_EVENT
 
 Function jukebox_play(track)
 	track = Int(track)
