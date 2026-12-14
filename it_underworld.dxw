@@ -1,6 +1,6 @@
 WORLD
 	NAME    	Sottomondo
-	VERSION    	12.3
+	VERSION    	12.6
 	' Testato su DimensioneY 1.1, DimensioneX 7
 	'AUTHOR    	Cristiano Leoni, LFicarra, Krisaore
 	'
@@ -19,7 +19,8 @@ WORLD
 
 GUI
 	SCENE SIZE	400x230
-	SCREEN SIZE	800x600
+	SCREEN SIZE	720x540	
+	
 	LOGOSRC    	https://www.sottomondo.org/images/splash.jpg
 	MSGLISTSIZE	4
 	COMPASS   	true
@@ -215,7 +216,6 @@ PANEL default
 		ICON	panhelp.gif
 	BUTTON clear
 		ICON	pancancel.gif
-	BUTTON map,"Mappa","Mostra/nascondi mappa",onMap
 	CR
 	TEXTBOX
 	BUTTON say
@@ -252,11 +252,6 @@ PANEL pgather VERSION OF default
 
 PANEL connect VERSION OF connect
 	LABEL "<BR><BR><FONT SIZE=1><A TARGET=_blank HREF=https://www.sottomondo.org/regolamento-del-gioco/><IMG ALT=i SRC=https://www.dimensionex.net/underworld/skins/bloody/paninfo.gif WIDTH=16 HEIGHT=16 ALIGN=LEFT BORDER=0> Regolamento di gioco</A></FONT>"
-
-PANEL map
-      CR
-      MAP
-      CR
 
 PANEL pchoose_weapon
 	LABEL "<b>Arma</b>: "
@@ -303,9 +298,6 @@ PANEL pchoose_artdefense
 PANEL pbuyshop
 	'BUTTON dothis, "Vedi: ", "Comando", doCommand
 	LABEL "@catalog_dropdown($OWNER,$AGENT)"
-
-PANEL pgetvisits
-	BUTTON download, "Controlla visite", "Contr visite", "doGetVisits($AGENT.name)"
 
 '----END COMMON GUI
 
@@ -3757,7 +3749,6 @@ Sub common_onStart()
 	msgEXECUTED = " ha eseguito gli ordini e se ne va."
 	msgNOWREST = "Fatto. Però mi devo riposare adesso."
 	msgNOTNOW = "In questo stato non posso farlo, devo prima trasformarmi!"
-	visitsperinc = 500	'Required visits to ch card per increment
 	cstAffiNames = NewArray("Acqua,Terra,Aria,Fuoco")
 	artNames=NewSet("counterattack=Contrattacco,doublehit=Doppio colpo,survival=Sopravvivenza,rogue=Potere Rogue,heavyshot=Colpo pesante,poisonattack=Colpo Avvelenato,gainlife=Prendi Vita,equilibrium=Equilibrio")
 	artTypes=NewSet("counterattack=difesa,doublehit=attacco,survival=difesa,rogue=difesa,heavyshot=attacco,poisonattack=attacco,gainlife=attacco,equilibrium=difesa")
@@ -5263,18 +5254,18 @@ Sub doCheckup()
 
 	Print $AGENT,"<br/><b>Uccisioni, dettaglio</b>"
 	Call printKillStats($AGENT)
-	Print "</fieldset>"+Chr(13)
+	Print "</fieldset>"
 
 	Dim link = gameInfo("site")+"?page_id=12#community"
 
-	Print $AGENT,"<br/><fieldset><legend><font color=yellow>Community [<a target=_blank href="+link+">?</a>]</font></legend><b>La mia scheda pg:</b>"
+	Print $AGENT,"<fieldset><legend><font color=yellow>Community [<a target=_blank href="+link+">?</a>]</font></legend><b>La mia scheda pg:</b>"
 	Print $AGENT,"("+UserCardLink($AGENT.name)+")"
 	Print $AGENT,"</fieldset>"
 
-	Print advanceBox($AGENT)+Chr(13)
+	Print advanceBox($AGENT)
 
 	Dim link = gameInfo("site")+"?page_id=12#security"
-	Print $AGENT,"<br/><fieldset><legend><font color=yellow>Sicurezza [<a target=_blank href="+link+">?</a>]</font></legend><b>Ultimo uso da altri pg</b>:"
+	Print $AGENT,"<fieldset><legend><font color=yellow>Sicurezza [<a target=_blank href="+link+">?</a>]</font></legend><b>Ultimo uso da altri pg</b>:"
 	Print $AGENT,$AGENT.lastused&"</fieldset>"
 End_Sub
 
@@ -5692,16 +5683,6 @@ Sub SaveProperty(nick,property,value,wide)
 	End_If
 End_Sub
 
-EVENT onMap
-	If $AGENT.getPanel() = "map"
-		SetPanel $AGENT,$AGENT.__prevpanel
-		$AGENT.__prevpanel = null
-	Else
-		$AGENT.__prevpanel = $AGENT.getPanel() ' Remember panel
-		SetPanel $AGENT,"map"
-	End_If
-END_EVENT
-
 EVENT onOpen
 	If $OWNER.imageOpen <> null And $OWNER.open
 		Dim im = NewImage($OWNER.imageOpen,1,1)
@@ -5772,9 +5753,6 @@ Function advanceBox(person)
 		txt = txt+"<li>"+setMax(k)+" "+setDict(k)+"<br/>"
 		End_If
 	Next
-	txt = txt+"<li>ogni "+visitsperinc+" visite<br>alla mia <b>scheda pg</b>"
-	txt = txt + panelHtml("pgetvisits")
-	'txt = txt+"<form method=post action=multiplayer?cmd=getvisits><input type=hidden name=id value="+chr(34)+cookname(person.name)+chr(34)+"><input type=submit name=go value=credit /></form>"
 	txt = txt+"</ul></fieldset>"+Chr(13)
 	Return txt
 End_Function
@@ -6475,45 +6453,6 @@ Function getTournamentMessage()
 	Return ""
 End_Function
 
-Function doGetVisits(id)
-	' Gets the visits from uw site
-	id = cookname(id)
-	'Print "<html><body bgcolor=black text=white link=white vlink=white>"
-	Dim code = getSetting(id+"_pass","")
-	Dim url = gameInfo("site")+"infovisits.php?id="+id+"&code="+code
-	Dim txt = HttpFetch(url)
-	If InStr(txt,"<status>ok</status>")
-		' Fetching OK - now read visits number
-		Dim x = InStr(txt,"<visits>")+8
-		Dim y = InStr(txt,"</visits>")
-		' Read between <visits> tags
-		Dim visits = Int(Mid(txt,x,y-x))
-		If tournament > 0
-			Print "Visite: "+visits
-			Print "Gli avanzamenti sono temporaneamente sospesi per competizione in corso"
-			Return
-		End_If
-		Dim extinc = Int(visits/visitsperinc)
-		If extinc > 0
-			If $AGENT <> null
-				$AGENT.Esperienza = $AGENT.Esperienza+extinc
-				Print "<h1>Punti exp aggiunti: +"+extinc+" SALVA ADESSO!</h1>"
-				' "clear" parameter tells site to clear visits that have been just credited
-				Dim url = gameInfo("site")+"infovisits.php?id="+id+"&code="+code+"&clear="+extinc*visitsperinc
-				Dim txt = HttpFetch(url)
-				'Print url
-			End_If
-		Else
-			Dim link = "<a href="+gameInfo("site")+"/guida/#community"+" target=_blank>"
-			Print link+"Prossimo avanzamento fra "+(visitsperinc-visits)+" visite</a>"
-		End_If
-	Else
-		Print "Problemi nella lettura delle visite di: "+id+Chr(13)+" Prova più tardi!"
-		'Debug "Problem getting visits of: "+id+" url= "+url
-	End_If
-	'Print "</body></html>"
-End_Function
-
 ' Determines whether an object is unique from its type
 Function IsUnique(object)
 	Return SetContainsKey(uniqueTypes,object.type)
@@ -6890,7 +6829,7 @@ Function catalog_dropdown(shop,person)
 	txt = txt&".shopitem img {vertical-align:middle;height:16px;margin:2px 5px 0 0;}"
 	txt = txt&".shopitem:hover{background-color:#ffa;color:#000;}"
 	txt = txt&"</style>"
-	txt = txt&"<div style="&q&"box-sizing:border-box;background:#444;width:50%;height:145px;overflow:scroll;float:left;"&q&">"
+	txt = txt&"<div style="&q&"box-sizing:border-box;background:#444;width:38%;height:145px;overflow:scroll;float:left;"&q&">"
 	For Each item In SetKeys(cat)
 		Dim showit = true And Not(getCatalogItemInfo(item,"hide"))
 		If limitedavails
@@ -6915,7 +6854,7 @@ Function catalog_dropdown(shop,person)
 		End_If
 	Next	
 	txt = txt&"</div>"
-	txt = txt&"<div style="&q&"width:49%;height:145px;overflow:visible;float:right;"&q&">"
+	txt = txt&"<div style="&q&"width:61%;min-height:145px;float:right;"&q&">"
 	txt = txt&"<span id=itemviewer></span>"
 	txt = txt&"</div>"
 	txt = txt&"<div style='clear:both'></div>"
@@ -10223,7 +10162,6 @@ EVENT Start.onReceive
 	newobj = NewItem($AGENT,"indizi importanti","<h2>Informazioni essenziali per giocare</h2>",NewImage("pergamena.gif",100,100),"type=scroll.hints,pickable,showmode=2,icon=scroll.gif,vanishing")
 	newobj.description = newobj.description & "<ol><li>Cerca di restare vivo/a!</li>"
 	newobj.description = newobj.description & "<li>Clicca ["+htmlIcon("pansave.gif","Salva")+" SALVA] per salvare la tua situazione, così non dovrai ricominciare se ti succede qualcosa. (Prova adesso)</li>"
-	newobj.description = newobj.description & "<li>Se ti perdi usa la ["+htmlIcon("panmap.gif","Mappa")+" MAPPA] per capire dove sei.</li>"
 	newobj.description = newobj.description & "<li>Quando hai ritirato le tue monete, spendile per comprare qualcosa di utile: Non andare in giro senza <b>una pozione rigeneratrice</b> e comprati anche <b>un'arma o un incantesimo</b> e uno <b>scudo</b>!</li>"
 	newobj.description = newobj.description & "<li>Ricorda che nelle catacombe del castello trovi nemici meno esperti e più facili da battere, se vuoi fare un pò di pratica e incrementare <b>Esperienza</b> e <b>Livello</b>.</li>"
 	newobj.description = newobj.description & "<li>Se qualcuno ti importuna, non esitare a contattare il Supporto sul sito o nel gruppo Telegram</li>"
@@ -10498,10 +10436,10 @@ Sub Hints(person)
 		txt = "Salva adesso il gioco per poter ritornare quando vuoi e riprendere con l'Esperienza accumulata. Clicca [SALVA] adesso."
 	End_If
 	If txt = "" And person.Crediti = 100
-		txt = "Forse non lo sai, ma all'inizio del gioco hai <b>100 monete</b> da spendere in attrezzatura e oggetti utili!<br>Vai alla Banca (torre sud-est) e chiedi a Garumir il tuo denaro. Se non trovi la banca, usa la [MAPPA] per vedere dove si trova."
+		txt = "Forse non lo sai, ma all'inizio del gioco hai <b>100 monete</b> da spendere in attrezzatura e oggetti utili!<br>Vai alla Banca (torre sud-est) e chiedi a Garumir il tuo denaro."
 	End_If
 	If txt = "" And getContainedType(person,"bottle.potion") = null
-		txt = "Non andare in giro senza una <b>pozione di cura</b>...Il castello è pieno di pericoli!!<br>Puoi acquistarne una all'<b>armeria</b>.<br><br>Se non riesci a trovarla, usa la [MAPPA]."
+		txt = "Non andare in giro senza una <b>pozione di cura</b>...Il castello è pieno di pericoli!!<br>Puoi acquistarne una all'<b>armeria</b>."
 	End_If
 	If txt = "" And person.weapon = null
 		txt = "Stai andando in giro disarmat"+Concordate(person)+", coraggios"+Concordate(person)+" o incosciente? Scherzi a parte, procurati un'arma.<br>Se sei mag"+Concordate(person)+" o entità oscura devi procurarti un <b>incantesimo di attacco</b>. L'arma si impugna usando i comandi [USA],[INFO]"
