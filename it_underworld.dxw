@@ -3343,23 +3343,6 @@ Function containsLinkType(room,ltype)
 	Return false
 End_Function
 
-' getPeopleName
-' Returns a set of characters of specified name contained in specified container
-' returns a set
-Function getPeopleName(container,aname)
-	Dim setPeople = NewSet()
-	'Print "setPeople= " + setPeople + "."
-	Dim c
-	For Each c In getCharactersIn(container)
-		'Print $WORLD,"-" + c.name + ":" + c.type + "<>" + type
-		If LCase(c.name) = LCase(aname)
-			setPeople(c.id) = c
-		End_If
-	Next
-	Return setPeople
-End_Function
-
-
 Sub checkBomb(activeBomb)
 	If activeBomb <> null
 		If Exists(activeBomb)	' Explode
@@ -7837,7 +7820,7 @@ Sub NewKing(person,force)
 		' make new crown
 		Dim crown = NewItem(person,"corona","Chi possiede questa corona può governare il Regno.",NewImage("crown.gif",40,40),"type=crown,pickable,showmode=2,icon=crown.gif")
 		AttachEvent crown,"whenPicked","crown_whenPicked"
-		If SetLen(getPeopleName($WORLD,"Morubar")) < 1
+		If SetLen(getCharactersByName($WORLD,"Morubar")) < 1
 			morubar = NewCharacter(seat,"Morubar","E' il tesoriere del re.",NewImage("morubar.gif",39,100),"type=0,nohands,accepts=*")
 			AttachEvent morubar,"onHear","morubar_onHear"
 			AttachEvent morubar,"onLook","morubar_onLook"
@@ -7911,7 +7894,7 @@ Sub updFrontpageText()
 End_Sub
 
 Sub livePopulation(king)
-	Dim villains = getPeopleName($WORLD,"un popolano")
+	Dim villains = getCharactersByName($WORLD,"un popolano")
 	'Print king,"Popolani: " + villains
 	Dim existing = SetLen(villains)
 	Dim pop = Round(population / 10,0)
@@ -8008,7 +7991,7 @@ End_Sub
 
 Sub insurrection(king)
 	Speak SYS,$WORLD,king.name + " viene linciat"+Concordate(king)+" dalla folla inferocita!"
-	Dim villains = getPeopleName($WORLD,"un popolano")
+	Dim villains = getCharactersByName($WORLD,"un popolano")
 	For Each v in villains
 		Move v,king.container
 	Next
@@ -8166,7 +8149,7 @@ Sub unexpectedEvents_Local()
 	End_If
 	If n < 14
 		Speak SYS,$WORLD,"I popolani sono stati avvelenati!!"
-		Dim villains = getPeopleName($WORLD,"un popolano")
+		Dim villains = getCharactersByName($WORLD,"un popolano")
 		For Each i In villains
 			i.Salute = -10
 		Next
@@ -8334,7 +8317,7 @@ Function priest_onHear(what,from)
 	Dim myset
 	'Speak priest,chapel,"Ha detto " + from +": " + what
 	If priest.step=1 And (from<>priest.marry1 Or from.id<>priest.marry2.id) 'Identify witness
-		myset = getPeopleName(chapel,what)
+		myset = getCharactersByName(chapel,what)
 		If SetLen(myset) <> 1
 			Speak priest,chapel,"Dovete portare qui un testimone e dirmi il suo nome"
 		Else
