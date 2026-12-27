@@ -1,7 +1,7 @@
 WORLD
 	NAME    	Sottomondo
-	VERSION    	13.1
-	' Testato su DimensioneY 1.2
+	VERSION    	13.3
+	' Testato su DimensioneY 1.3
 	'AUTHOR    	Cristiano Leoni, LFicarra, Krisaore
 	'
 	SITE    	https://www.sottomondo.org/
@@ -1617,13 +1617,16 @@ End_If
 
 person.Salute = Round(person.Salute,1)
 
+If person.Forza > (8 + person.Livello*2)
+    person.Forza = 8 + person.Livello*2
+End_If
+
 'Decreases invulnerability
 If person.invul
 	person.invul = person.invul-1
 End_If
 
 Call checkInvis(person)
-Call levelParams(person)
 
 person.angry=0 ' Calm down werewolves
 person.lastattacker = null ' Clear last attacker
@@ -2913,9 +2916,11 @@ If Not(person.pacific) And SetLen(nearPeople)>0
 	Dim tobeattacked = null
 	Dim c
 	For Each c In nearPeople
-		If areEnemies(person,c) And Not(c.invisible Or c.invul) And c.Forza < (person.Forza*2)
-			tobeattacked = c
-			'Display $WORLD,person.name + " sees " + c.name
+		If c <> person
+			If areEnemies(person,c) And Not(c.invisible Or c.invul) And c.Forza < (person.Forza*2)
+				tobeattacked = c
+				'Display $WORLD,person.name + " sees " + c.name
+			End_If
 		End_If
 	Next
 	If tobeattacked <> null And RndInt(3)<aggressivity
@@ -2928,14 +2933,7 @@ End_If
 ' Other choices
 Dim possibilities = ""
 Dim nearItems = getItemsIn(person.container)
-Dim ownedItems = getItemsIn(person)
-' Remove money items - hope this loop is remove-safe!
-Dim item
-For Each item In ownedItems
-	If item.type = "money"
-		SetRemove ownedItems,item.id
-	End_If
-Next
+Dim ownedItems = getItemsIn(person, "money")
 If SetLen(nearItems)>0 And Not(person.nohands)
 	possibilities = possibilities + "/pick"
 End_If
@@ -2986,6 +2984,7 @@ If choice = "aim"
 End_If
 If choice = "pick"
 	'Display $WORLD,person.name + " would like to pick up something."
+	Dim item
 	For Each item In nearItems
 		If item.pickable And Not(item.hidden)
 			Move item,person
@@ -3000,10 +2999,9 @@ If choice = "go"
 	Return
 End_If
 If choice = "drop"
-	Dim aset = getItemsIn(person)
-	If SetLen(aset)
-		Dim o = RndSet(aset)
-		If o.type <> "money" And o.Valore < 5
+	If SetLen(ownedItems) > 0
+		Dim o = RndSet(ownedItems)
+		If o.Valore < 5
 			Move o,person.container
 			Return
 		End_If
