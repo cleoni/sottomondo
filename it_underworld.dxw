@@ -1,6 +1,6 @@
 WORLD
 	NAME    	Sottomondo
-	VERSION    	13.3
+	VERSION    	13.4
 	' Testato su DimensioneY 1.3
 	'AUTHOR    	Cristiano Leoni, LFicarra, Krisaore
 	'
@@ -2933,13 +2933,13 @@ End_If
 ' Other choices
 Dim possibilities = ""
 Dim nearItems = getItemsIn(person.container)
-Dim ownedItems = getItemsIn(person, "money")
 If SetLen(nearItems)>0 And Not(person.nohands)
 	possibilities = possibilities + "/pick"
 End_If
 If Not(person.steady)
 	possibilities = possibilities + "/go"
 End_If
+Dim ownedItems = getItemsIn(person, "money")
 If SetLen(ownedItems)>0 And Not(person.keeper)
 	possibilities = possibilities + "/drop/use"
 End_If
