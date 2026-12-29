@@ -1,7 +1,7 @@
 WORLD
 	NAME    	Sottomondo
-	VERSION    	13.4
-	' Testato su DimensioneY 1.3
+	VERSION    	13.5
+	' Testato su DimensioneY 1.2.1
 	'AUTHOR    	Cristiano Leoni, LFicarra, Krisaore
 	'
 	SITE    	https://www.sottomondo.org/
@@ -14,7 +14,7 @@ WORLD
 	HELP    	https://www.sottomondo.org/guida/
 	SAVEGAME_PERSISTENCE	2
 	INTERPHONE	1
-	' The following only for network (light) mode
+	' The following is supported on DimX only
 	MUTING		1
 	CHARTS	Score,Livello,Uccisioni
 
@@ -191,7 +191,8 @@ PANEL default
 	CMD click
 	BUTTON attack, "Attacca", "Attacca ... ", onAttack, O
 		ICON	panattack.gif
-	BUTTON info,"Info","Profilo",doCheckup
+	BUTTON profile
+		ICON	panprofile.gif
 	BUTTON use
 		ICON	panuse.gif
 	CR
@@ -3634,7 +3635,7 @@ Sub common_onStart()
 	rookie.houseimages = NewSet("s1=uw2/hut.gif|246|160,s2=uw2/house.gif|189|170,s3=uw2/fort.gif|237|170")
 	rookie.house_places = NewSet("path2,grassf,grassfm,bof3,bof2,forest1,foggyp,canyonplains,lunar4,riverplains,rockborder,forestborder,bof4,lunarb")
 	ronald.todo = NewSet()
-	ronald.choices = NewSet("s1=curare una infezione,s2=cambiare il vostro aspetto,s3=ripristinare la vostra arma personale,s4=scrivere un messaggio")
+	ronald.choices = NewSet("s1=curare una infezione,s2=cambiare il tuo aspetto,s3=ripristinare la tua arma personale,s4=scrivere un messaggio")
 	ronald.costs = NewSet("s1=200,s2=500,s3=10,s4=10")
 	' arrShopkeepers = NewArray("kovalsky")
 	' Call LoadContext() ' Reads game saved status from disk
@@ -4757,7 +4758,7 @@ End_If
 ' **************
 ' Shows player's profile
 ' ***************
-Sub doCheckup()
+Event onProfile()
 	Dim txt
 
 	txt = "<fieldset><legend><font color=yellow>Equipaggiamento</font></legend>"
@@ -4848,7 +4849,7 @@ Sub doCheckup()
 	Dim link = gameInfo("site")+"?page_id=12#security"
 	Print $AGENT,"<fieldset><legend><font color=yellow>Sicurezza [<a target=_blank href="+link+">?</a>]</font></legend><b>Ultimo uso da altri pg</b>:"
 	Print $AGENT,$AGENT.lastused&"</fieldset>"
-End_Sub
+End_EVENT
 
 EVENT onCastSpell
 	Dim success = false
@@ -8929,7 +8930,7 @@ Sub ronald_doCommand(cmd)
 	End_If
 	If cmd = "s3"
 		If $AGENT.pw = null
-			Speak "Voi non avete alcuna arma personale, per ora."
+			Speak "Non hai alcuna arma personale, per ora."
 			Return false
 		End_If
 		If weaponsfactory($AGENT.pw) = null
@@ -8965,7 +8966,7 @@ Sub ronald_doCommand(cmd)
 		Call giveMoney($AGENT,cost)
 	End_If
 	If req = "s2"
-		Speak ronald,$AGENT,"Bene, dimmi l'URL dell'immagine che hai scelto. Controlla bene se non vuoi sprecare i vostri soldi!"
+		Speak ronald,$AGENT,"Bene, dimmi l'URL dell'immagine che hai scelto. Controlla bene se non vuoi sprecare i tuoi soldi!"
 		SetAdd ronald.todo,$AGENT.name,"avatar"
 		Return true
 	End_If
@@ -8980,7 +8981,7 @@ Sub ronald_doCommand(cmd)
 		Call giveMoney($AGENT,cost)
 	End_If
 	If req = "s4"
-		Speak "Bene, ditemi che cosa devo scrivere!"
+		Speak "Bene, dimmi che cosa devo scrivere!"
 		SetAdd ronald.todo,$AGENT.name,"msg"
 		Return true
 	End_If
