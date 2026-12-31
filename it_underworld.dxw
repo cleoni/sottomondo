@@ -1,7 +1,7 @@
 WORLD
 	NAME    	Sottomondo
-	VERSION    	13.5
-	' Testato su DimensioneY 1.2.1
+	VERSION    	13.8
+	' Testato su DimensioneY 1.2.3
 	'AUTHOR    	Cristiano Leoni, LFicarra, Krisaore
 	'
 	SITE    	https://www.sottomondo.org/
@@ -9,9 +9,7 @@ WORLD
 	IMAGESFOLDER_LOCAL    /dimx/uwpics/
 	' The following for network (light) mode
 	IMAGESFOLDER_PUBLIC    https://www.sottomondo.org/uwpics/
-	'alternates
-	'IMAGESFOLDER_PUBLIC    https://www.dimensionex.net/underworld/uwpics/
-	HELP    	https://www.sottomondo.org/guida/
+	HELP    	https://www.sottomondo.orgguida/
 	SAVEGAME_PERSISTENCE	2
 	INTERPHONE	1
 	' The following is supported on DimX only
@@ -33,9 +31,50 @@ GUI
 '--------------------
 '--- formerly Include "it_uwpanels.dxl"
 
-PANEL initial
-	BUTTON logout
+PANEL default
+	DELETE look
+	CMD click
+	BUTTON attack, "Attacca", "Attacca ... ", onAttack, O
+		ICON	panattack.gif
+	BUTTON profile
+		ICON	panprofile.gif
+	BUTTON use
+		ICON	panuse.gif
+	CR
+	BUTTON search
+		ICON	pansearch.gif
+	BUTTON	open
+	BUTTON	close
+	CR
+	BUTTON pick
+		ICON	panpick.gif
+	BUTTON drop
+		ICON	pandrop.gif
+	BUTTON hide
+		ICON	panhide.gif
+	BUTTON put
+		ICON	panput.gif
+	BUTTON give
+		ICON	pangive.gif
+	BUTTON look
+		ICON	panlook.gif
 	BUTTON help
+		ICON	panhelp.gif
+	BUTTON clear
+		ICON	pancancel.gif
+	CR
+	TEXTBOX
+	BUTTON say
+		ICON	pansay.gif
+	CR
+	CR
+	BUTTON save
+		ICON	pansave.gif
+	BUTTON logout
+		ICON	panlogout.gif
+	LABEL "<br/><br/><a TITLE='Classifica giocatori - Sei tra i migliori? Scoprilo!' TARGET=_blank HREF='https://www.sottomondo.org/classifiche/' style='text-decoration:none;font-size:0.8em'><IMG ALT=Classifiche SRC=https://www.sottomondo.org/uwpics/crown.gif WIDTH=16 HEIGHT=16 BORDER=0> Classifiche</A>"
+	LABEL "<a TITLE='Ricevi notifiche quando giocatori si collegano' TARGET=_blank HREF='https://t.me/SottomondoMMORPG' style='text-decoration:none;font-size:0.8em'><IMG ALIGN=MIDDLE src='https://www.sottomondo.org/uwpics/icotelegram.png' WIDTH=16 HEIGHT=16 BORDER=0> Telegram</a>"
+	LABEL " <a TITLE='Eventi di gioco' TARGET=_blank HREF='https://www.sottomondo.org/eventi/' style='text-decoration:none;font-size:0.8em'><IMG ALIGN=MIDDLE src='https://www.sottomondo.org/uwpics/paninfo.gif' WIDTH=16 HEIGHT=16 BORDER=0> Eventi</a>"
 
 PANEL initchoice
 	LABEL	"<B>Umano</B><BR>"
@@ -186,51 +225,6 @@ PANEL pmastervamp
 		IMAGE	20x20 	icoWarrior.gif
 	CR
 
-PANEL default
-	DELETE look
-	CMD click
-	BUTTON attack, "Attacca", "Attacca ... ", onAttack, O
-		ICON	panattack.gif
-	BUTTON profile
-		ICON	panprofile.gif
-	BUTTON use
-		ICON	panuse.gif
-	CR
-	BUTTON search
-		ICON	pansearch.gif
-	BUTTON	open
-	BUTTON	close
-	CR
-	BUTTON pick
-		ICON	panpick.gif
-	BUTTON drop
-		ICON	pandrop.gif
-	BUTTON hide
-		ICON	panhide.gif
-	BUTTON put
-		ICON	panput.gif
-	BUTTON give
-		ICON	pangive.gif
-	BUTTON look
-		ICON	panlook.gif
-	BUTTON help
-		ICON	panhelp.gif
-	BUTTON clear
-		ICON	pancancel.gif
-	CR
-	TEXTBOX
-	BUTTON say
-		ICON	pansay.gif
-	CR
-	CR
-	BUTTON save
-		ICON	pansave.gif
-	BUTTON logout
-		ICON	panlogout.gif
-	LABEL "<br/><br/><a TITLE='Classifica giocatori - Sei tra i migliori? Scoprilo!' TARGET=_blank HREF='https://www.sottomondo.org/classifiche/' style='text-decoration:none;font-size:0.8em'><IMG ALT=Classifiche SRC=https://www.sottomondo.org/uwpics/crown.gif WIDTH=16 HEIGHT=16 BORDER=0> Classifiche</A>"
-	LABEL "<a TITLE='Ricevi notifiche quando giocatori si collegano' TARGET=_blank HREF='https://t.me/SottomondoMMORPG' style='text-decoration:none;font-size:0.8em'><IMG ALIGN=MIDDLE src='https://www.sottomondo.org/uwpics/icotelegram.png' WIDTH=16 HEIGHT=16 BORDER=0> Telegram</a>"
-	LABEL " <a TITLE='Eventi di gioco' TARGET=_blank HREF='https://www.sottomondo.org/eventi/' style='text-decoration:none;font-size:0.8em'><IMG ALIGN=MIDDLE src='https://www.sottomondo.org/uwpics/paninfo.gif' WIDTH=16 HEIGHT=16 BORDER=0> Eventi</a>"
-
 PANEL penterexit VERSION OF default
 	CR
 	CR
@@ -250,9 +244,6 @@ PANEL pgather VERSION OF default
 	CR
 	BUTTON gather, "Prendi acqua", "Raccogli risorse", onGather
 		ICON	pangather.gif
-
-PANEL connect VERSION OF connect
-	LABEL "<BR><BR><FONT SIZE=1><A TARGET=_blank HREF=https://www.sottomondo.org/regolamento-del-gioco/><IMG ALT=i SRC=https://www.dimensionex.net/underworld/skins/bloody/paninfo.gif WIDTH=16 HEIGHT=16 ALIGN=LEFT BORDER=0> Regolamento di gioco</A></FONT>"
 
 PANEL pchoose_weapon
 	LABEL "<b>Arma</b>: "
@@ -300,8 +291,6 @@ PANEL pbuyshop
 	'BUTTON dothis, "Vedi: ", "Comando", doCommand
 	LABEL "@catalog_dropdown($OWNER,$AGENT)"
 
-'----END COMMON GUI
-
 '----End uwpanels.dxl
 '--------------------
 '--------------------
@@ -334,10 +323,6 @@ PANEL pthrone
 PANEL pextract
 	BUTTON gather, "Estrai roccia", "Raccogli risorse", onGather
 		ICON	pangather.gif
-		
-PANEL pprivacy
-	LABEL "@privacytext()"
-	BUTTON dothis, " OK, accetto i termini ", "Conferma", doCommand
 
 PANEL pcraftsman
 	BUTTON craftcmd, "Operazione: ", "Comando", doCommand, "TO"
@@ -426,7 +411,7 @@ ROOM bscell
 	NAME	bottega del fabbro
 	IMAGE W 	SHOWAREA 0,295,12	pictures1.gif
 	ATTRLIST	mapx=25,mapy=102
-	DESCRIPTION	In questa stanza gli <b>artigiani</b> possono fabbricare armi, protezioni e bottiglie, da <b>utilizzare</b> o <b>vendere</b>! <a href="https://www.sottomondo.org/guida/#craft" target=_blank>Dettagli</a>
+	DESCRIPTION	In questa stanza gli <b>artigiani</b> possono fabbricare armi, protezioni e bottiglie, da <b>utilizzare</b> o <b>vendere</b>! <a href="https://www.sottomondo.orgguida/#craft" target=_blank>Dettagli</a>
 
 ROOM D
 	NAME	torre Nord-Ovest
@@ -4767,15 +4752,14 @@ Event onProfile()
 	Else
 		txt = txt + PanelHtml("pchoose_weapon")
 	End_If
-	'txt = txt + "<form><input type=button onClick="+Chr(34)+"javascript:document.location.href='"+gameinfo("navigator")+"?view=scene&cmd=dothis&selector_item="&$AGENT.weapon&"'"+Chr(34)+" value="+Chr(34)+"Vedi arma"+Chr(34)+"></form>"
 
 	txt = txt + PanelHtml("pchoose_armour")
 	txt = txt + PanelHtml("pchoose_shield")
 	txt = txt + PanelHtml("pchoose_helmet")
 	Print txt+"</fieldset>"
 
-	Dim link = gameInfo("site")+"?page_id=12#arts"
-	txt = "<fieldset><legend><font color=yellow>Arti [<a target=_blank href="+link+">?</a>]</font></legend>"
+	Dim link = gameInfo("site")+"guida/#arts"
+	txt = "<fieldset><legend><font color=yellow>Arti [<a style='color:orange' target=_blank href="+link+">?</a>]</font></legend>"
 	txt = txt + PanelHtml("pchoose_artattack")
 	txt = txt + PanelHtml("pchoose_artdefense")
 	Print txt+"</fieldset>"
@@ -4814,8 +4798,8 @@ Event onProfile()
 	Else
 		app = app + ", visibile"
 	End_If
-	Dim link = gameInfo("site")+"?page_id=12#avatar"
-	txt = txt + "<b>Aspetto</b>: " + app + " [<a target=_blank href="+link+">custom?</a>]<br/>"
+	Dim link = gameInfo("site")+"guida/#avatar"
+	txt = txt + "<b>Aspetto</b>: " + app + " [<a style='color:orange' target=_blank href="+link+">custom?</a>]<br/>"
 
 	Print $AGENT,txt
 
@@ -4824,7 +4808,7 @@ Event onProfile()
 		v="Esperto"
 	End_If
 
-	Print $AGENT,"<b>Tipo Vista</b>:  <span id='expertmode'>"&v&"</span> <a href='#' onClick="&Chr(34)&"ajax('expertmode','"+gameinfo("navigator")+"?cmd=expertswitch',null);return false;"&Chr(34)&">Cambia</a>"
+	Print $AGENT,"<b>Tipo Vista</b>:  <span id='expertmode'>"&v&"</span> <a style='color:orange' href='#' onClick="&Chr(34)&"ajax('expertmode','"+gameinfo("navigator")+"?cmd=expertswitch',null);return false;"&Chr(34)&">Cambia</a>"
 	Dim v="Attacca"
 	If $AGENT.quickaction="look"
 		v="Guarda"
@@ -4832,22 +4816,22 @@ Event onProfile()
 	If $AGENT.quickaction="bite"
 		v="Mordi"
 	End_If	
-	Print $AGENT,"<b>Azione rapida</b>:  <span id='quickaction'>"&v&"</span> <a href='#' onClick="&Chr(34)&"ajax('quickaction','"+gameinfo("navigator")+"?cmd=quickactsw',null);return false;"&Chr(34)&">Cambia</a>"
+	Print $AGENT,"<b>Azione rapida</b>:  <span id='quickaction'>"&v&"</span> <a style='color:orange' href='#' onClick="&Chr(34)&"ajax('quickaction','"+gameinfo("navigator")+"?cmd=quickactsw',null);return false;"&Chr(34)&">Cambia</a>"
 
 	Print $AGENT,"<br/><b>Uccisioni, dettaglio</b>"
 	Call printKillStats($AGENT)
 	Print "</fieldset>"
 
-	Dim link = gameInfo("site")+"?page_id=12#community"
+	Dim link = gameInfo("site")+"guida/#community"
 
-	Print $AGENT,"<fieldset><legend><font color=yellow>Community [<a target=_blank href="+link+">?</a>]</font></legend><b>La mia scheda pg:</b>"
+	Print $AGENT,"<fieldset><legend><font color=yellow>Community [<a style='color:orange' target=_blank href="+link+">?</a>]</font></legend><b>La mia scheda pg:</b>"
 	Print $AGENT,"("+UserCardLink($AGENT.name)+")"
 	Print $AGENT,"</fieldset>"
 
 	Print advanceBox($AGENT)
 
-	Dim link = gameInfo("site")+"?page_id=12#security"
-	Print $AGENT,"<fieldset><legend><font color=yellow>Sicurezza [<a target=_blank href="+link+">?</a>]</font></legend><b>Ultimo uso da altri pg</b>:"
+	Dim link = gameInfo("site")+"guida/#security"
+	Print $AGENT,"<fieldset><legend><font color=yellow>Sicurezza [<a style='color:orange' target=_blank href="+link+">?</a>]</font></legend><b>Ultimo uso da altri pg</b>:"
 	Print $AGENT,$AGENT.lastused&"</fieldset>"
 End_EVENT
 
@@ -5305,8 +5289,8 @@ End_Sub
 
 ' Returns the advance box
 Function advanceBox(person)
-	Dim link = gameInfo("site")+"?page_id=12#advance"
-	Dim txt = "<fieldset><legend><font color=yellow>Obbiettivi [<a target=_blank href="+link+">?</a>]</font></legend>"
+	Dim link = gameInfo("site")+"guida/#advance"
+	Dim txt = "<fieldset><legend><font color=yellow>Obbiettivi [<a style='color:orange' target=_blank href="+link+">?</a>]</font></legend>"
 	txt = txt+"<b>Prossimo avanz. Esperienza</b>:<br /><ul>"
 
 	Dim setMax = NewSet("score=0,kills=0,spells=0,crafts=0,infections=0")
@@ -5866,7 +5850,7 @@ Function UserCardLink(pg)
 	Dim pg1 = CookName(pg)
 	Dim site = gameInfo("site")
 	Dim lang = "ita"
-	Return "<a href="+chr(34)+site+"infobox.php?id="+pg1+chr(34)+" target=_blank>"+pg+"</a>"
+	Return "<a style='color:orange' href="+chr(34)+site+"infobox.php?id="+pg1+chr(34)+" target=_blank>"+pg+"</a>"
 End_Function
 
 'Tells whether a player is a beginner or not (duplicate character)
@@ -5990,8 +5974,8 @@ Function htmlArts(person)
 		txt = txt & "<b>Arte di attacco</b>: "+artNames(person.artattack)+"<br/>"
 	End_If
 	If txt<>""
-		Dim link = gameInfo("site")+"?page_id=12#arts"
-		Return "<fieldset><legend><font color=yellow><a target=_blank href="&link&">Arti apprese</a></font></legend>"+txt+"</fieldset>"
+		Dim link = gameInfo("site")+"guida/#arts"
+		Return "<fieldset><legend><a style='color:orange' target=_blank href="&link&">Arti apprese</a></legend>"+txt+"</fieldset>"
 	Else
 		Return ""
 	End_If
@@ -6223,12 +6207,14 @@ Function set_robotcommand(cmd,object,text)
 		End_If
 		If cmd = "escort"
 			SetAdd $AGENT.__hooked,object.id,object
+		Else
+			SetRemove $AGENT.__hooked,object.id
 		End_If
 		object.command = cmd
 		object.commandaux = text
 		$AGENT.__prevenemy = text
 		object.commander = $AGENT.name
-		Speak object,$AGENT,"Eseguo!","Sì padrone!","Va bene."
+		Speak object,$AGENT,"Eseguo!","Lo farò!","Va bene."
 	End_If
 End_Function
 
@@ -6238,7 +6224,7 @@ End_Function
 
 Function robotCommandForm(robot,person)
 	Dim txt = "<form METHOD=POST ACTION='"+gameinfo("navigator")&"'><INPUT TYPE=HIDDEN NAME=view VALUE='scene'><INPUT TYPE=HIDDEN NAME=arg0 VALUE=''><INPUT TYPE=HIDDEN NAME=arg1 VALUE=''><INPUT TYPE=HIDDEN NAME=cmd VALUE=''>"
-	txt = txt & "<b>Missione</b>: <select name="+chr(34)+"selector_command"+chr(34)+" onChange="+chr(34)+"parent.toggle_vis('txtBox',(this.form.selector_command.options[this.form.selector_command.selectedIndex].value=='terminate'));"+chr(34)+">"
+	txt = txt & "<b>Missione</b>: <select name="+chr(34)+"selector_command"+chr(34)+" onChange="+chr(34)+"if(this.form.txtBox)this.form.txtBox.style.visibility=(this.value=='terminate'?'visible':'hidden');"+chr(34)+">"
 	Dim k,sel
 	Dim setCmds = CommandsFromTo(person,robot)
 	If SetLen(setCmds)<=1
@@ -6257,9 +6243,13 @@ Function robotCommandForm(robot,person)
 		If person.__prevenemy <> null
 			value=" value="+Chr(34)+person.__prevenemy+Chr(34)
 		End_if
-		txt=txt+"<input type=TEXT name=txtBox id=txtBox size=8 style='visibility:hidden' "+value+">"
+		Dim vis = "hidden"
+		If robot.command = "terminate"
+			vis = "visible"
+		End_If
+		txt=txt+"<input type=TEXT name=txtBox size=8 style='visibility:"+vis+"' "+value+">"
 	End_If
-	txt = txt & "<input type=button name=choose value="&Chr(34)&"Esegui!"&Chr(34)&" onClick="&Chr(34)&"parent.command(this);"&Chr(34)&">"
+	txt = txt & "<input type=button name=choose value="&Chr(34)&"Esegui!"&Chr(34)&" onClick="&Chr(34)&"handleCommand('choose',this);"&Chr(34)&">"
 	txt = txt & "<input type=hidden name="+Chr(34)+cstOBJECT+Chr(34)+" value="+Chr(34)+$OWNER.id+Chr(34)+" />"
 	If robot.command <> null
 		txt = txt & "<br/><b>Ai comandi di</b>: "+UserCardLink(robot.commander)
@@ -7247,16 +7237,17 @@ EVENT merlin.onHear
 			Call cleanup()
 			Return
 		End_If
-		If $TARGET = "legion"
-			Dim i
-			For i = 1 To 10
-				Call popHuman(avgPowerMonsters,monstersPopupSet)
-			Next
+		If $TARGET = "legione"
+			Speak "E legione sia!"
+			Call popLegionHumans()
 			Return
 		End_If
+		If $TARGET = "infernobilis"
+			Speak "L'hai sparata grossa!"
+			Call popLegionMonsters()
+			Return
+		End_If		
 		Speak "Oh interessante. Sembrate una persona in gamba, forse un giorno regnerete su queste terre.","Hm.","Aha."
-	Else
-		Speak "Non vi sento."
 	End_If
 
 EVENT cross.whenPicked
@@ -7786,7 +7777,8 @@ END_Event
 ' force=true will force creation of new crown
 Sub NewKing(person,force)
 	If person = null
-		person = Start
+		' Crea corona in sala del trono
+		person = seat
 	Else
 		If person.name <> prevking
 			PlaySound $WORLD,"fanfare.wav"
@@ -8137,13 +8129,7 @@ Sub unexpectedEvents_Local()
 	Dim n = RndInt(800)
 	Dim i
 	If n < 10
-		Dim monoset = NewSet()
-		Dim myroom = RndSet(monstersPopupSet)
-		monoset(myroom.id) = myroom
-		Speak SYS,$WORLD,"Invasione di mostri in " + monoset(1).name + "!!"
-		For i = 1 to 10
-			Call popMonster(avgPowerHumans,monoset)
-		Next
+		Call popLegionMonsters()
 		Return
 	End_If
 	If n < 14
@@ -8171,15 +8157,25 @@ Sub unexpectedEvents_Local()
 		Return
 	End_If
 	If n < 26
-		Dim monoset = NewSet()
-		Dim myroom = RndSet(monstersPopupSet)
-		monoset(myroom.id) = myroom
-		Speak SYS,$WORLD,"Una legione di soldati è arrivata in " + monoset(1).name + "!!"
-		For i = 1 to 10
-			Call popHuman(avgPowerMonsters,monoset)
-		Next
+		Call popLegionHumans()
 		Return
 	End_If
+End_Sub
+
+Sub popLegionHumans()
+		Dim myroom = RndSet(monstersPopupSet)
+		Speak SYS,$WORLD,"Una legione di soldati è arrivata in " + myroom.name + "!!"
+		For i = 1 to 10
+			Call popHuman(avgPowerMonsters,getRoomsFrom(myroom))
+		Next
+End_Sub
+
+Sub popLegionMonsters()
+		Dim myroom = RndSet(monstersPopupSet)
+		Speak SYS,$WORLD,"Invasione di mostri in " + myroom.name + "!!"
+		For i = 1 to 10
+			Call popMonster(avgPowerHumans,getRoomsFrom(myroom))
+		Next
 End_Sub
 
 Function onAboutDie(person)
@@ -8625,19 +8621,20 @@ Function onUseWith_Local
 END_Function
 
 EVENT Start.onReceive
+	Debug "$OWNER: "& $OWNER&" $AGENT: "&$AGENT&" $TARGET: "&$TARGET
 	If Not($AGENT.__startnow) ' Normal operation
 		Return onReceive()
 	End_If
 	$AGENT.__startnow = null
-	Speak frontpagetext
+	Speak SYS,$AGENT,frontpagetext
 	If $AGENT.type < 10
 		Display "Che l'avventura abbia inizio! "
 	Else
 		Display "La caccia agli umani ha inizio!"
 	End_If
 	PlaySound $WORLD,"connect.wav"
-	Speak "Hai ricevuto una "+htmlIcon("scroll.gif","indizi")+" pergamena con <b>preziosi consigli</b> - cliccala ora per leggerla!"
-	'Speak "Clicca ["+htmlIcon("pansave.gif","Salva")+" SALVA] per salvare e ["+htmlIcon("panmap.gif","Mappa")+" MAPPA] per vedere dove sei sulla mappa. [<font color=yellow>"+htmlIcon("panhelp.gif","Help è nel pannello comandi!")+" Help</font>] per le istruzioni!"
+	Speak SYS,$AGENT,"Hai ricevuto una "+htmlIcon("scroll.gif","indizi")+" pergamena con <b>preziosi consigli</b> - leggila adesso!"
+	Speak SYS,$AGENT,"Clicca ["+htmlIcon("pansave.gif","Salva")+" SALVA] per salvare. [<font color=yellow>"+htmlIcon("panhelp.gif","Help è nel pannello comandi!")+" Help</font>] per le istruzioni!"
 	Dim newobj
 	newobj = NewItem($AGENT,"indizi importanti","<h2>Informazioni essenziali per giocare</h2>",NewImage("pergamena.gif",100,100),"type=scroll.hints,pickable,showmode=2,icon=scroll.gif,vanishing")
 	newobj.description = newobj.description & "<ol><li>Cerca di restare vivo/a!</li>"
@@ -8709,7 +8706,6 @@ EVENT Start.onReceive
 		x = "la"
 		y = "le"
 	End_If
-	Speak $WORLD,"C'è un nuovo visitatore nel regno: <b>"&$AGENT.name&"</b>! Diamo"&y&" il benvenuto e aiutiamo"&x&" a muoversi in questo nuovo mondo!"
 End_EVENT
 
 Sub Hints(person)
@@ -8721,7 +8717,7 @@ Sub Hints(person)
 		txt = "Salva adesso il gioco per poter ritornare quando vuoi e riprendere con l'Esperienza accumulata. Clicca [SALVA] adesso."
 	End_If
 	If txt = "" And person.Crediti = 100
-		txt = "Forse non lo sai, ma all'inizio del gioco hai <b>100 monete</b> da spendere in attrezzatura e oggetti utili!<br>Vai alla Banca (torre sud-est) e chiedi a Garumir il tuo denaro."
+		txt = "All'inizio del gioco hai <b>100 monete</b> da spendere in attrezzatura e oggetti utili!<br>Vai alla Banca (torre sud-est) e chiedi a <b>Garumir</b> il tuo denaro."
 	End_If
 	If txt = "" And getContainedType(person,"bottle.potion") = null
 		txt = "Non andare in giro senza una <b>pozione di cura</b>...Il castello è pieno di pericoli!!<br>Puoi acquistarne una all'<b>armeria</b>."
@@ -8750,12 +8746,9 @@ Function privacy()
 	cr = "<br />"&Chr(13)
 
 	If True '$AGENT.privacyok <> null
-		txt = "<b>OK</b> - Hai letto e accettato il Regolamento e l'Informativa per la privacy."&cr&cr
 		txt = txt&"<div style="&Chr(34)&"border:1px solid #ff0;padding:10px;"&Chr(34)&"><img src="&gameinfo("site")&"images/dontfret.png align=right>Devi sapere che <b>questo gioco ha particolarità uniche e nascoste, dà moltissime possibilità di divertirsi e di fare nuovi amicizie</b>: ma ci vuole un pò di tempo prima di scoprirle e apprezzarlo veramente!"&cr&cr
 		txt = txt&"Ti preghiamo <b>di seguire gli indizi</b> che ti verranno dati entrando nel castello: sono dritte essenziali per goderti di più questo gioco!</div>"&cr&cr
 		txt = txt&"Ora clicca l'icona <b>freccia avanti</b> per iniziare la tua avventura."&cr&cr
-	Else
-		txt = panelhtml("pprivacy")
 	End_If
 
 	return txt
