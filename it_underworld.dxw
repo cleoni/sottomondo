@@ -1995,7 +1995,7 @@ EVENT onLookWrapped()
 		Call FixArrays(what)
 		Call printKillStats(what)
 	Else
-		If what.getProperty(cstPROT)>0 Or what.getProperty(cstPOWER)>0
+		If $AGENT.mastersuper And (what.getProperty(cstPROT)>0 Or what.getProperty(cstPOWER)>0)
 			Print "<b>Codice Articolo</b>: "+what.type
 		End_If
 '		Print $WORLD,"- " + what + " and " + $AGENT + " no enemies"
@@ -5451,9 +5451,6 @@ EVENT doChoose()
 	Dim cmd = input("selector_artdefense")
 	If (cmd <> null)
 		Return select_art(cmd,cstDEFENSE)
-	End_If
-	If ExistScript("doChoose_Local")
-		Return onChoose_Local()
 	End_If
 
 	Return False
